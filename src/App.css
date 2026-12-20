@@ -476,33 +476,75 @@ body:has(.modal-overlay) .app-header__nav {
   color: var(--text-muted);
 }
 
+/* Keep the star opposite Delete over a portrait, or inline in a list row. */
+.card .sheet-favorite,
 .card-delete {
   position: absolute;
   top: 0.4rem;
+  background: rgba(26, 26, 46, 0.8);
+}
+
+.card .sheet-favorite {
+  left: 0.4rem;
+}
+
+.card-delete {
   right: 0.4rem;
-  width: 1.6rem;
-  height: 1.6rem;
+}
+
+.sheet-favorite,
+.card-delete,
+.character-list__delete {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
-  border: none;
-  background: rgba(26, 26, 46, 0.7);
   color: var(--text-secondary);
-  font-size: 1.1rem;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   opacity: 0;
   transition: opacity 0.15s ease, background-color 0.15s ease,
     color 0.15s ease;
 }
 
-.card:hover .card-delete {
+.card:is(:hover, :focus-within) :is(.sheet-favorite, .card-delete),
+.character-list__item:is(:hover, :focus-within) :is(.sheet-favorite, .character-list__delete),
+.sheet-favorite[aria-pressed='true'] {
   opacity: 1;
 }
 
-.card-delete:hover {
+:is(.sheet-favorite, .card-delete, .character-list__delete):focus-visible {
+  outline: 2px solid var(--accent-violet-soft);
+  outline-offset: 2px;
+}
+
+.sheet-favorite:hover {
+  color: #ffda79;
+}
+
+.sheet-favorite[aria-pressed='true'] {
+  background: #ffda79;
+  color: var(--bg-base);
+}
+
+.sheet-favorite[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.card-delete:hover,
+.character-list__delete:hover {
   background: var(--danger-hover);
   color: var(--bg-base);
+}
+
+@media (hover: none), (any-pointer: coarse), (max-width: 600px) {
+  .sheet-favorite,
+  .card-delete,
+  .character-list__delete {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 /* View toggle — matches the sheet's mode-toggle but sized for page headers */
@@ -696,33 +738,6 @@ body:has(.modal-overlay) .app-header__nav {
   padding-bottom: 0.2rem;
 }
 
-.character-list__delete {
-  flex: 0 0 auto;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 1.1rem;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.15s ease, background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.character-list__item:hover .character-list__delete {
-  opacity: 1;
-}
-
-.character-list__delete:hover {
-  background: var(--danger-hover);
-  color: var(--bg-base);
-}
-
 /* Responsive */
 /* Page-head actions collapse to icon-only buttons on phones, mirroring the
    title bar: the visible label is hidden but the action stays accessible via
@@ -768,11 +783,6 @@ body:has(.modal-overlay) .app-header__nav {
   .card-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem;
-  }
-
-  .card-delete,
-  .character-list__delete {
-    opacity: 1;
   }
 
   .mode-toggle--compact .mode-toggle__btn {

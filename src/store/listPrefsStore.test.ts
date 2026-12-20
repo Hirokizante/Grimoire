@@ -1,5 +1,6 @@
 import { test, expect, beforeEach } from 'vitest'
 import {
+  loadFavoriteIds,
   loadSortKey,
   loadFilterSelection,
   matchesFacet,
@@ -14,6 +15,7 @@ const FILTERS_KEY = 'grimoire:list-prefs:characters:filters'
 beforeEach(() => {
   window.localStorage.clear()
   useListPrefsStore.setState({
+    favoriteIds: new Set(),
     characterSortKey: 'name',
     npcSortKey: 'name',
     statusSortKey: 'name',
@@ -21,6 +23,26 @@ beforeEach(() => {
     npcFilters: { label: {} },
     statusFilters: { type: {}, sheet: {} },
   })
+})
+
+test('favorites round-trip by sheet ID independently of the list filters', () => {
+  const prefs = useListPrefsStore.getState()
+  prefs.setFavorite('pc', true)
+  prefs.setFavorite('npc', true)
+  prefs.clearFilters('characters')
+  expect(loadFavoriteIds()).toEqual(new Set(['pc', 'npc']))
+
+  prefs.setFavorite('pc', false)
+  expect(useListPrefsStore.getState().favoriteIds).toEqual(new Set(['npc']))
+  expect(loadFavoriteIds()).toEqual(new Set(['npc']))
+})
+
+test('invalid stored favorites cannot break the galleries', () => {
+  const key = 'grimoire:list-prefs:favorites'
+  window.localStorage.setItem(key, '{bad json')
+  expect(loadFavoriteIds()).toEqual(new Set())
+  window.localStorage.setItem(key, JSON.stringify([null, '', 42, 'valid', 'valid']))
+  expect(loadFavoriteIds()).toEqual(new Set(['valid']))
 })
 
 // ---- loadSortKey ----------------------------------------------------------

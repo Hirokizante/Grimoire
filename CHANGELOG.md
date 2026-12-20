@@ -6,6 +6,13 @@ characters regularly.
 
 ## Unreleased
 
+### Added
+
+- **Favorite sheets** — keep frequently used characters and NPCs at the top of their lists.
+  Click or tap the star on a card or row to pin or unpin it. The browser remembers favorites
+  across reloads. `e2e/sheet-favorites.spec.ts` covers hover, keyboard and touch controls,
+  sorting, and persistence.
+
 ### Changed
 
 - **Player sheet layout** — the five rollable attributes now sit with the portrait and name.

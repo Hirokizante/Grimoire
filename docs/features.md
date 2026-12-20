@@ -26,10 +26,14 @@ Grimoire is built to support that freedom:
 
 - **Guided character creation** — start with a named sheet and begin filling in attributes, skills,
   and abilities immediately.
-- **Labels** — tag any character or NPC sheet with custom labels (each with an optional value) from
-  the sheet page; labels also appear on the list pages for at-a-glance organization. Labels are
-  local-only metadata — they are never included in exports. (Sheet filtering by label is coming
-  soon.)
+- **Favorites** — in Characters or NPCs, hover over a card or list row and click the star to
+  pin that sheet to the top of its list. The star also appears on keyboard focus and stays
+  visible on touchscreens. Select a gold star again to unpin the sheet. Filters still apply,
+  and each group follows your chosen sort order. This browser remembers your favorites across
+  reloads. Starring a sheet leaves its modification date and exports unchanged.
+- **Labels** — tag any character or NPC sheet with custom labels, each with an optional value.
+  Both lists show labels and let you filter by them. Labels stay local and are excluded from
+  exports.
 - **Five Attributes** (MAR, POW, AGI, VIT, GRT) allocated from the standard array (3, 2, 1, 0, -1),
   each with click-to-roll support. The player sheet groups them with the portrait and name.
   All five stay together on phones, where their abbreviations replace the full names.
