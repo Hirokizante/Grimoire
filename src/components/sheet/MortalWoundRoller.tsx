@@ -10,12 +10,8 @@
  * The block reads top to bottom: a **header row** (`[skull] Mortal Wounds
  * n / max` — the same read-out shape the GM panel's wound row uses), then one
  * card per wound, then the warning that a full track means the next 0 HP is a
- * knock-out, then **one action row**. The row is where the counter's empty
- * slots used to be: an untouched track prints no slot squircles at all (they
- * were two dead boxes that said "nothing here" twice over), and the n / max
- * counter says the same thing in the header's own line. Every action a wound
- * needs — roll, add by hand, rest — is one peer-sized button in that row,
- * never a full-width bar across the section.
+ * knock-out, then a compact action row for rolling and resting. The manual
+ * add is an icon beside the counter; optional turn actions share the header.
  *
  * **The roll is not the only way in.** A wound is sometimes named outright — an
  * ability in play, an NPC's authored effect, a GM's ruling — and then the D20
@@ -35,7 +31,7 @@
  * is not playing it, which is why the controls stay out of edit mode entirely.)
  */
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { BedDouble, Dices, Plus, Skull, TriangleAlert, X } from '@/components/ui/icons'
 
 import MortalWoundPicker from '@/components/sheet/MortalWoundPicker'
@@ -59,11 +55,14 @@ export interface MortalWoundRollerProps {
    * (see the file header).
    */
   readOnly?: boolean
+  /** Optional turn actions, aligned beside the track's label and counter. */
+  headerActions?: ReactNode
 }
 
 export default function MortalWoundRoller({
   character,
   readOnly = false,
+  headerActions,
 }: MortalWoundRollerProps) {
   const rollMortalWound = useCharacterStore((s) => s.rollMortalWound)
   const addMortalWound = useCharacterStore((s) => s.addMortalWound)
@@ -80,7 +79,7 @@ export default function MortalWoundRoller({
   // the manual add refuses (the picker says so rather than offering a dead
   // click).
   const canAdd = nextMortalWoundSlot(character.mortalWounds) !== -1
-  const hasActions = !readOnly && (hasPendingRoll || canAdd || filledCount > 0)
+  const hasActions = !readOnly && (hasPendingRoll || filledCount > 0)
 
   /**
    * Say what a wound just did to the track — and nothing more.
@@ -145,18 +144,32 @@ export default function MortalWoundRoller({
         * counter that replaced the empty slot squircles. Same shape as the GM
         * panel's wound row (`1/2`), spelled the sheet's way (`1 / 2`, as every
         * resource bar above it reads). */}
-      <div className="mw-head">
-        <Skull className="mw-head__icon" size={13} aria-hidden="true" />
-        {/* The label shares `stat-item__label` with the Death Saves block below
-          * it: the section's two live-play trackers are labelled alike. */}
-        <span className="stat-item__label">Mortal Wounds</span>
-        <span
-          className={'mw-head__count' + (isFull ? ' mw-head__count--full' : '')}
-          title="Mortal Wounds sustained / allowed"
-        >
-          {filledCount}
-          <span className="mw-head__max"> / {MAX_MORTAL_WOUNDS}</span>
-        </span>
+      <div className="mw-toolbar">
+        <div className="mw-head">
+          <Skull className="mw-head__icon" size={13} aria-hidden="true" />
+          {/* The label shares `stat-item__label` with the Death Saves block below
+            * it: the section's two live-play trackers are labelled alike. */}
+          <span className="stat-item__label">Mortal Wounds</span>
+          <span
+            className={'mw-head__count' + (isFull ? ' mw-head__count--full' : '')}
+            title="Mortal Wounds sustained / allowed"
+          >
+            {filledCount}
+            <span className="mw-head__max"> / {MAX_MORTAL_WOUNDS}</span>
+          </span>
+          {!readOnly && canAdd && (
+            <button
+              type="button"
+              className="btn btn--icon mw-head__add"
+              onClick={() => setPickerOpen(true)}
+              aria-label="Add Mortal Wound"
+              title="Add Mortal Wound: choose a specific wound without rolling"
+            >
+              <Plus size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {!readOnly && headerActions}
       </div>
 
       {filledCount > 0 && (
@@ -216,18 +229,6 @@ export default function MortalWoundRoller({
             >
               <Dices size={13} aria-hidden="true" />
               Roll Mortal Wound (d20)
-            </button>
-          )}
-
-          {canAdd && (
-            <button
-              type="button"
-              className="btn btn--ghost sheet-action-btn"
-              onClick={() => setPickerOpen(true)}
-              title="Apply a specific wound from the Mortal Wounds table, without rolling"
-            >
-              <Plus size={13} aria-hidden="true" />
-              Add Mortal Wound…
             </button>
           )}
 

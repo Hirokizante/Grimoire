@@ -1,19 +1,20 @@
 /**
  * ResourceBar — a unified segmented bar with inline +/− controls.
  *
- * Replaces the old pattern of a SegmentedBar followed by a separate
- * ResourceTracker row. The bar label and current/max value are shown above
- * the track, and +/− buttons flank the bar itself so players can spend or
- * restore resources directly.
+ * The player sheet groups both buttons around the value. In compact GM
+ * panels they flank the track, with the count above it.
  *
  * In edit mode the buttons are hidden (edit mode is for building the sheet,
  * not playing). An optional `onLabelClick` callback makes the label area
  * clickable (used by HP to open the DamageDialog).
  */
 
+import { Minus, Plus, Sword } from '@/components/ui/icons'
 import SegmentedBar from '@/components/ui/SegmentedBar'
 
 export interface ResourceBarProps {
+  /** Group the count with its controls on the player sheet. */
+  inline?: boolean
   /** Human-readable label shown above the bar. */
   label: string
   /** Current value (filled segments count). */
@@ -32,14 +33,10 @@ export interface ResourceBarProps {
   interactive?: boolean
   /** Optional: tooltip for the label area. */
   labelTitle?: string
-  /**
-   * Render a single continuous fill instead of per-point segments.
-   * Use for large pools (e.g. HP > 30) so the bar never overflows.
-   */
-  continuous?: boolean
 }
 
 export default function ResourceBar({
+  inline = false,
   label,
   value,
   max,
@@ -49,28 +46,50 @@ export default function ResourceBar({
   onLabelClick,
   interactive = false,
   labelTitle,
-  continuous = false,
 }: ResourceBarProps) {
   const canSpend = onSpend && value > 0
   const canRestore = onRestore && value < max
 
+  const count = (
+    <span className="resource-bar__value" aria-live="polite">
+      {value}
+      <span className="resource-bar__max"> / {max}</span>
+    </span>
+  )
+  const track = (
+    <div className="resource-bar__track-wrap">
+      <SegmentedBar
+        label=""
+        value={value}
+        max={max}
+        color={color}
+      />
+    </div>
+  )
+  const name = <span className="resource-bar__label">{label}</span>
+
   return (
-    <div className="resource-bar">
-      <div
-        className={
-          'resource-bar__head' +
-          (onLabelClick ? ' resource-bar__head--clickable' : '')
-        }
-        onClick={onLabelClick}
-        role={onLabelClick ? 'button' : undefined}
-        title={labelTitle}
-      >
-        <span className="resource-bar__label">{label}</span>
-        <span className="resource-bar__value">
-          {value}
-          <span className="resource-bar__max"> / {max}</span>
-        </span>
-      </div>
+    <div className={'resource-bar' + (inline ? ' resource-bar--inline' : '')}>
+      {onLabelClick ? (
+        <button
+          type="button"
+          className="resource-bar__head resource-bar__head--clickable"
+          aria-label={inline ? `${label} ${value} / ${max} Damage / Heal` : undefined}
+          onClick={onLabelClick}
+          title={labelTitle}
+        >
+          {name}
+          {inline ? (
+            <span className="resource-bar__damage"><Sword size={16} /> Damage / Heal</span>
+          ) : count}
+        </button>
+      ) : (
+        <div className="resource-bar__head" title={labelTitle}>
+          {name}
+          {!inline && count}
+        </div>
+      )}
+      {inline && track}
       <div className="resource-bar__body">
         {interactive && (
           <button
@@ -80,18 +99,10 @@ export default function ResourceBar({
             disabled={!canSpend}
             aria-label={`Spend ${label}`}
           >
-            −
+            {inline ? <Minus size={18} /> : '−'}
           </button>
         )}
-        <div className="resource-bar__track-wrap">
-          <SegmentedBar
-            label=""
-            value={value}
-            max={max}
-            color={color}
-            continuous={continuous}
-          />
-        </div>
+        {inline ? count : track}
         {interactive && (
           <button
             type="button"
@@ -100,7 +111,7 @@ export default function ResourceBar({
             disabled={!canRestore}
             aria-label={`Restore ${label}`}
           >
-            +
+            {inline ? <Plus size={18} /> : '+'}
           </button>
         )}
       </div>

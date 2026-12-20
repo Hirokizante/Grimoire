@@ -16,6 +16,7 @@
 
 import { create } from 'zustand'
 import { createDefaultCharacter, createDefaultNPC, generateId, MAX_AP, MAX_END, MAX_MORTAL_WOUNDS, DEATH_SAVE_DC, MAX_CUSTOM_TABS } from '@/constants/gameData'
+import { useListPrefsStore } from '@/store/listPrefsStore'
 import { useStatusStore } from '@/store/statusStore'
 import {
   deleteCharacter as dbDeleteCharacter,
@@ -735,6 +736,7 @@ export const useCharacterStore = create<CharacterStore>()((set, get) => ({
   deleteCharacter: async (id: string) => {
     clearSaveTimer(id)
     await dbDeleteCharacter(id)
+    useListPrefsStore.getState().setFavorite(id, false)
     set((state) => {
       const characters = state.characters.filter((c) => c.id !== id)
       const currentCharacter =

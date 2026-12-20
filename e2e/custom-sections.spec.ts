@@ -1,5 +1,5 @@
 /**
- * E2E: a custom tab's sections — reordering them with the ↑/↓ arrows, and
+ * E2E: reordering custom tabs, moving their sections with the ↑/↓ arrows, and
  * dragging an ability card within an ability section or across into another.
  *
  * The unit tests pin the store's move contract and each section's wiring in
@@ -230,6 +230,61 @@ async function dragInFlight(
   })
 }
 
+test('edit mode reorders custom tabs without changing the open tab', async ({ page }) => {
+  await gotoHome(page)
+  await createPlayer(page, 'Vex')
+  await page.getByRole('tab', { name: 'Edit' }).click()
+  const bar = page.getByRole('tablist', { name: 'Character sheet tabs' })
+  const tabs = bar.getByRole('tab')
+  const lore = bar.getByRole('tab', { name: 'Lore' })
+  const allies = bar.getByRole('tab', { name: 'Allies' })
+  const grip = bar.getByRole('button', { name: 'Move Allies tab' })
+
+  for (const name of ['Lore', 'Spell Book', 'Allies']) {
+    await bar.getByRole('button', { name: 'Add new tab' }).click()
+    await bar.getByRole('textbox').fill(name)
+    await bar.getByRole('textbox').press('Enter')
+  }
+  await addSection(page, /^Text/)
+  await lore.click()
+  await expect(lore).toHaveAttribute('aria-selected', 'true')
+
+  // Main is pinned and cannot receive a drop.
+  await grip.dragTo(bar.getByRole('tab', { name: 'Main' }), { steps: 12 })
+  await expect(tabs).toHaveText(['Main', 'Lore', 'Spell Book', 'Allies'])
+
+  // Drag by the name, then use the grip to move the same tab back one place.
+  await allies.dragTo(lore, { steps: 12 })
+  await expect(tabs).toHaveText(['Main', 'Allies', 'Lore', 'Spell Book'])
+  await expect(lore).toHaveAttribute('aria-selected', 'true')
+  // The keyboard sensor installs its arrow-key listener on the next tick.
+  await grip.press('Space', { delay: 50 })
+  await expect(grip).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('ArrowRight')
+  await expect(bar.locator('[data-drop="after"]')).toHaveText('Lore')
+  await page.keyboard.press('Space')
+  await expect(tabs).toHaveText(['Main', 'Lore', 'Allies', 'Spell Book'])
+
+  await grip.press('Space', { delay: 50 })
+  await expect(grip).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('ArrowLeft')
+  await expect(bar.locator('[data-drop="before"]')).toHaveText('Lore')
+  await page.keyboard.press('Escape')
+  await expect(tabs).toHaveText(['Main', 'Lore', 'Allies', 'Spell Book'])
+  await expect(lore).toHaveAttribute('aria-selected', 'true')
+
+  await settleAutosave(page)
+  await page.reload()
+  await page.getByRole('button', { name: 'Characters' }).first().click()
+  await sheetCard(page, 'Vex').click()
+  await expect(tabs).toHaveText(['Main', 'Lore', 'Allies', 'Spell Book'])
+  await expect(grip).toHaveCount(0)
+  await allies.dragTo(lore, { steps: 12 })
+  await expect(tabs).toHaveText(['Main', 'Lore', 'Allies', 'Spell Book'])
+  await allies.click()
+  await expect(page.locator('.sheet-section--custom-text')).toHaveCount(1)
+})
+
 test('a custom tab shifts its sections with the heading arrows', async ({
   page,
 }) => {
@@ -292,6 +347,38 @@ test('a custom tab shifts its sections with the heading arrows', async ({
 
   // View mode is a read-only sheet: the arrows are edit-mode chrome.
   await expect(page.locator('.section-reorder__btn')).toHaveCount(0)
+})
+
+test('removing one custom ability keeps its section and other abilities', async ({ page }) => {
+  await gotoHome(page)
+  await createPlayer(page, 'Vex')
+  await page.getByRole('tab', { name: 'Edit' }).click()
+  await page.getByRole('button', { name: 'Add new tab' }).click()
+  await page.getByRole('textbox').last().press('Enter')
+  await addSection(page, /^Ability Block/)
+
+  const section = sections(page.locator('.custom-tab-content')).first()
+  await addAbility(page, section, 'Rush')
+  await addAbility(page, section, 'Payback')
+  const remove = card(section, 'Payback').getByRole('button', { name: 'Remove' })
+  await expect(remove).toBeVisible()
+  await remove.click()
+  const dialog = page.getByRole('dialog', { name: 'Remove Ability?' })
+  await expect(dialog).toContainText('Payback')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(abilityNames(section)).toHaveText(['Rush', 'Payback'])
+
+  await remove.click()
+  await dialog.getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect(abilityNames(section)).toHaveText(['Rush'])
+
+  await settleAutosave(page)
+  await page.reload()
+  await page.getByRole('button', { name: 'Characters' }).first().click()
+  await sheetCard(page, 'Vex').click()
+  await page.getByRole('tab', { name: 'New Tab' }).click()
+  await expect(abilityNames(section)).toHaveText(['Rush'])
+  await expect(section.getByRole('button', { name: 'Remove' })).toHaveCount(0)
 })
 
 test('a custom tab drags ability cards between its ability sections', async ({

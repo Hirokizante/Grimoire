@@ -18,10 +18,10 @@ single Divergence character sheet:
 | `kind` | Discriminator: `'character'` (player sheet) or `'npc'` (static NPC reference) |
 | `id`, `name`, `playerName` | Identity |
 | `version` | Semantic version (MAJOR.MINOR.PATCH) for export tracking |
-| `milestones` | Character progression level |
+| `milestones` | Character progression level, set directly or through Level Up |
 | `attributes` | The five Attributes (MAR, POW, AGI, VIT, GRT) |
 | `skills` | The fifteen Skills |
-| `maxFP`, `maxAbilitySlots` | Caps that grow with milestones |
+| `maxFP`, `maxAbilitySlots` | Independently editable limits that can also grow through Level Up |
 | `currentHP`, `tempHP`, `currentEND`, `currentAP`, `currentFP` | Live-play resource pools |
 | `mortalWounds` | Up to 2 active wounds (by name; `Pending Roll` while a slot awaits its D20 — a hand-picked wound is stored by its table name, so its entry's D20 comes back with it) |
 | `deathSaves` | Success/failure tracker |
@@ -147,7 +147,7 @@ read-only:
 
 | Field | Formula |
 | --- | --- |
-| HP | `max(20, 20 + VIT × 5)` |
+| Max HP | `max(20, 20 + VIT × 5)` |
 | Evasion | `10 + AGI` |
 | Armor | `floor(VIT / 2)` |
 | Movement | `5 + floor(AGI / 2)` |
@@ -172,14 +172,16 @@ Ability modifiers layer on top of these formulas without ever changing them:
 
 - A regular Slotted Ability occupies **1 slot**.
 - A Minor Slotted Ability occupies **0.5 slots**.
-- Characters start with **3 slots** and gain an additional slot every 2
-  Milestones (or choose +1 Max FP instead).
+- Characters start with **3 slots**. Every second Milestone in Level Up offers
+  an additional slot or +1 Max FP. Editing the Milestone count directly leaves
+  both limits alone.
 
 ---
 
 ## View modes
 
-- **Edit Mode** — all fields editable; live-play trackers hidden.
+- **Edit Mode** — edit character details and progression. Expand **Resources and
+  death saves** for direct adjustments without applying damage or recovery.
 - **View Mode** — all fields read-only; live-play interactions enabled
   (resource bars, dice rolling, ability activation, ability modifier switches,
   damage, death saves, mortal wounds — rolled *or* picked by hand from the

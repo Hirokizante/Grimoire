@@ -30,9 +30,9 @@ tracking resources and rolling dice.
 
 - **Character sheets** — the five Attributes (MAR, POW, AGI, VIT, GRT) and
   fifteen Skills with click-to-roll support, a Core Ability, slotted abilities
-  with drag-and-drop, an unlimited ability pool, sub-abilities, custom tabs and
-  sections, your own **custom attributes** (with optional view-mode steppers),
-  portraits, and Markdown-supported bio fields.
+  with drag-and-drop, an unlimited ability pool, sub-abilities, collapsible
+  Overcharge sections, custom tabs and sections, your own **custom attributes**
+  (with optional view-mode steppers), portraits, and Markdown-supported bio fields.
 - **Live play** — a View mode that locks the sheet and enables resource
   tracking: HP with Armor / Resistance / Temp HP handling, AP, END and FP,
   Recover and End Turn, Mortal Wounds, and Death Saves.

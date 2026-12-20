@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { ArrowDownFromLine, Plus, X } from '@/components/ui/icons'
+import { ArrowDownFromLine, Plus } from '@/components/ui/icons'
 
 import { useCharacterStore } from '@/store/characterStore'
 import {
@@ -11,7 +11,7 @@ import {
 import CreateCharacterModal from '@/components/sheet/CreateCharacterModal'
 import ConfirmDeleteModal from '@/components/sheet/ConfirmDeleteModal'
 import UpdateCharacterModal from '@/components/sheet/UpdateCharacterModal'
-import SheetLabelPills from '@/components/sheet/SheetLabelPills'
+import SheetGallery from '@/components/sheet/SheetGallery'
 import SectionViewToggle from '@/components/sheet/SectionViewToggle'
 import FilterDropdown, { type FilterGroup } from '@/components/ui/FilterDropdown'
 import SortDropdown, { type SortOption } from '@/components/ui/SortDropdown'
@@ -29,19 +29,6 @@ const SORT_OPTIONS: SortOption[] = [
   { value: 'modified', label: 'Date modified' },
 ]
 
-/** Format an ISO timestamp into a short, human-readable relative-ish label. */
-function formatUpdatedAt(iso: string): string {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
-
 /** Parse imported JSON once to check for conflicts before acting on it. */
 function parseImport(text: string): Character {
   return parseCharacterJSON(text)
@@ -55,7 +42,6 @@ export default function CharacterListPage() {
   const loadError = useCharacterStore((s) => s.loadError)
   const loadCharacters = useCharacterStore((s) => s.loadCharacters)
   const isSaving = useCharacterStore((s) => s.isSaving)
-  const selectCharacter = useCharacterStore((s) => s.selectCharacter)
   const importCharacterFile = useCharacterStore((s) => s.importCharacterFile)
   const updateExistingCharacterFromImportFile = useCharacterStore(
     (s) => s.updateExistingCharacterFromImportFile,
@@ -182,23 +168,6 @@ export default function CharacterListPage() {
     clearFilterPrefs(PAGE_ID)
   }
 
-  /** Sort the filtered characters by the selected key. */
-  const sortedCharacters = useMemo(() => {
-    const list = [...filteredCharacters]
-    switch (sortKey) {
-      case 'name':
-        list.sort((a, b) => a.name.localeCompare(b.name))
-        break
-      case 'created':
-        list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        break
-      case 'modified':
-        list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-        break
-    }
-    return list
-  }, [filteredCharacters, sortKey])
-
   if (!isLoaded) {
     return (
       <div className="page">
@@ -283,8 +252,8 @@ export default function CharacterListPage() {
     <div className="page">
       <div className="page-head">
         <span className="page-count">
-          {sortedCharacters.length} character
-          {sortedCharacters.length === 1 ? '' : 's'}
+          {filteredCharacters.length} character
+          {filteredCharacters.length === 1 ? '' : 's'}
         </span>
         {isSaving && <span className="muted saving-badge">saving…</span>}
         <div className="page-head__actions">
@@ -332,89 +301,12 @@ export default function CharacterListPage() {
         onChange={handleImport}
       />
 
-      {viewMode === 'grid' ? (
-        <ul className="card-grid" role="list">
-          {sortedCharacters.map((c) => (
-            <li key={c.id} className="card">
-              <button
-                className="card-main"
-                type="button"
-                onClick={() => selectCharacter(c.id)}
-              >
-                {c.portrait ? (
-                  <img
-                    className="card-portrait"
-                    src={c.portrait}
-                    alt={c.name}
-                  />
-                ) : (
-                  <div
-                    className="card-portrait card-portrait--empty"
-                    aria-hidden
-                  />
-                )}
-                <span className="card-name">{c.name}</span>
-                <span className="card-meta">
-                  {c.milestones}{' '}
-                  {c.milestones === 1 ? 'milestone' : 'milestones'} ·{' '}
-                  {formatUpdatedAt(c.updatedAt)}
-                </span>
-                <SheetLabelPills labels={c.labels} size="sm" />
-              </button>
-              <button
-                className="card-delete"
-                type="button"
-                aria-label={`Delete ${c.name}`}
-                onClick={() => setCharacterToDelete(c)}
-              >
-                <X size={14} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="character-list" role="list">
-          {sortedCharacters.map((c) => (
-            <li key={c.id} className="character-list__item">
-              <button
-                className="character-list__main"
-                type="button"
-                onClick={() => selectCharacter(c.id)}
-              >
-                {c.portrait ? (
-                  <img
-                    className="character-list__portrait"
-                    src={c.portrait}
-                    alt={c.name}
-                  />
-                ) : (
-                  <div
-                    className="character-list__portrait character-list__portrait--empty"
-                    aria-hidden
-                  />
-                )}
-                <div className="character-list__info">
-                  <span className="character-list__name">{c.name}</span>
-                  <span className="character-list__meta">
-                    {c.milestones}{' '}
-                    {c.milestones === 1 ? 'milestone' : 'milestones'} ·{' '}
-                    {formatUpdatedAt(c.updatedAt)}
-                  </span>
-                  <SheetLabelPills labels={c.labels} size="sm" />
-                </div>
-              </button>
-              <button
-                className="character-list__delete"
-                type="button"
-                aria-label={`Delete ${c.name}`}
-                onClick={() => setCharacterToDelete(c)}
-              >
-                <X size={14} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <SheetGallery
+        sheets={filteredCharacters}
+        sortKey={sortKey}
+        viewMode={viewMode}
+        onDelete={setCharacterToDelete}
+      />
 
       {showCreateModal && (
         <CreateCharacterModal

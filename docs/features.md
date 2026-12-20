@@ -26,12 +26,34 @@ Grimoire is built to support that freedom:
 
 - **Guided character creation** — start with a named sheet and begin filling in attributes, skills,
   and abilities immediately.
-- **Labels** — tag any character or NPC sheet with custom labels (each with an optional value) from
-  the sheet page; labels also appear on the list pages for at-a-glance organization. Labels are
-  local-only metadata — they are never included in exports. (Sheet filtering by label is coming
-  soon.)
+- **Favorites** — in Characters or NPCs, hover over a card or list row and click the star to
+  pin that sheet to the top of its list. The star also appears on keyboard focus and stays
+  visible on touchscreens. Select a gold star again to unpin the sheet. Filters still apply,
+  and each group follows your chosen sort order. This browser remembers your favorites across
+  reloads. Starring a sheet leaves its modification date and exports unchanged.
+- **Labels** — tag any character or NPC sheet with custom labels, each with an optional value.
+  Both lists show labels and let you filter by them. Labels stay local and are excluded from
+  exports.
 - **Five Attributes** (MAR, POW, AGI, VIT, GRT) allocated from the standard array (3, 2, 1, 0, -1),
-  each with click-to-roll support.
+  each with click-to-roll support. The player sheet groups them with the portrait and name.
+  All five stay together on phones, where their abbreviations replace the full names.
+- **Sheet actions** — Level Up, Customize and Export sit beside the character name. On narrow
+  sheets, open the **Sheet actions** button (⋮) to reach them. Customize is available when
+  the sheet uses its own theme.
+- **Progression** — in Edit mode, set **Milestones**, **Ability Slots** and **Max Fate Points**
+  below the attributes. Enter a whole number starting at zero. Press Enter or leave the field
+  to save, or press Escape to cancel. Changing Milestones updates the milestone bonus and
+  Save DC. Use **Level Up** to choose advancement rewards. Lowering the slot limit keeps every
+  equipped ability and flags any overflow. Lowering the Fate Point limit caps remaining points,
+  and raising it leaves the current count alone.
+- **Resources and death saves** — expand this row under Progression to correct current HP,
+  temporary HP, Endurance, Action Points, Fate Points, custom resources and death saves.
+  Corrections leave wounds unchanged. Use **Damage / Heal** in View mode for combat.
+- **Combat Stats** — the six stats share one row on wide sheets and two rows on narrow sheets.
+  HP and Endurance span the full width. Action Points and Fate Points sit side by side on
+  wide sheets and stack on narrow ones. Temporary HP and custom resources appear when present.
+  Use **−** and **+** beside each count to adjust it in View mode. **Recover** and **End Turn**
+  share the Mortal Wounds toolbar and wrap below the counter on phones.
 - **Fifteen Skills** with selectable proficiencies and click-to-roll support.
 
 ### Abilities and slots
@@ -53,6 +75,9 @@ Grimoire is built to support that freedom:
   nested under them (a sub-ability is bound to its parent and cannot be slotted on its own). Only
   the use steppers stay — a counter is not an activation.
 - **Minor Abilities** — flagged abilities that occupy half a slot instead of a full one.
+- **Overcharge** starts expanded on each ability card. Click or tap the heading, or focus it
+  and press Enter or Space, to hide or show its text and any sub-abilities under it.
+  A sub-ability's own Overcharge section opens and closes independently.
 - **Ability templates** — pre-filled starting points for common ability types (melee, ranged, buff,
   debuff) that remain fully editable.
 - **Duplicate, copy & paste ability blocks** — in edit mode every ability card carries
@@ -190,6 +215,11 @@ Grimoire is built to support that freedom:
 ### Custom tabs and sections
 
 - **Tabs** — create up to 6 custom tabs, each with named sections, for organizing homebrew content.
+  In **Edit** mode, drag a tab by its name or grip onto another custom tab. A vertical line marks
+  where it will land. On a touchscreen, drag the grip so you can still swipe across the names to
+  scroll. With a keyboard, focus the grip, press **Space**, use the arrow keys, then press **Space**
+  to drop or **Escape** to cancel. **Main** stays first. Moving a tab keeps the current tab open
+  and saves the new order with the character.
 - **Section types** — when adding a section, choose between an **Ability Block** group, an **NPC
   Sheet** (a blank, editable NPC bundled directly into the tab), or a **Text** section (a free-form
   Markdown body for unique mechanics, flavor text, or lore).
@@ -238,8 +268,9 @@ Grimoire is built to support that freedom:
   a value, and an optional **shorthand** (the short form, the way Martial is abbreviated MAR).
   Homebrew a "Sanity", a "Doom", a "Martial Arts" — whatever the character needs.
 - **Where they live** — a **horizontal strip** of attribute boxes inside the hero section: below the
-  resource bars (and, in view mode, below the **Recover / End Turn** row) and above the Mortal Wounds
-  block, centered so a strip of two or three reads as deliberately placed rather than left-hanging.
+  resource bars and above the Mortal Wounds toolbar, which also holds **Recover / End Turn** in view
+  mode. The strip is centered so two or three boxes read as deliberately placed rather than
+  left-hanging.
   Shorthand on top, value in the middle, full name underneath (with no shorthand, the name is the
   box's own label).
 - **Building them** — in edit mode **+ Add Attribute** sits next to **+ Add Resource Bar**; the
@@ -261,6 +292,8 @@ Grimoire is built to support that freedom:
 - **Portrait upload** — square-crop your portrait first (rule-of-thirds grid overlay with a zoom
   slider), then it is compressed and stored as a base64 dataURL (max 512px, JPEG 0.85 quality); "Use
   Original" skips the crop.
+- **Remove a portrait** — in Edit mode, select **Remove** under a character or NPC portrait
+  and confirm to clear it.
 - **Physical description & backstory** — Markdown-supported bio fields.
 
 ---
@@ -279,7 +312,8 @@ Grimoire is built to support that freedom:
 
 ### Hit points and damage
 
-- **Automatic HP tracking** — input damage and the system applies Armor reduction (1d6 per point),
+- **Automatic HP tracking** — select **Damage / Heal** beside HP in View mode. For incoming
+  damage the system applies Armor reduction (1d6 per point),
   Resistance (halve), and Temp HP absorption, then handles Mortal Wound overflow and knock-out.
 - **Temporary HP** — tracked separately; reduced before regular HP; highest value takes precedence.
 
@@ -288,13 +322,14 @@ Grimoire is built to support that freedom:
 - **Rolling a wound** — D20 roll on the 20-entry Mortal Wounds table when HP reaches 0; up to 2
   wounds tracked.
 - **Recording a named wound by hand** — a wound that is *named* rather than rolled (an ability in
-  play, an NPC's authored effect, a GM ruling) can also be **recorded by hand**: **Add Mortal
-  Wound…** opens the same table as a searchable picker and applies the chosen entry with its own D20
-  — on the sheet and from either panel's ⋯ menu (see [GM Screen](gm-screen.md)).
+  play, an NPC's authored effect, a GM ruling) can also be **recorded by hand**: the **+** icon beside
+  the sheet's Mortal Wound counter opens the table as a searchable picker and applies the chosen
+  entry with its own D20. Either panel's ⋯ menu offers the same picker (see [GM Screen](gm-screen.md)).
 - **How the block reads** — top to bottom: a `[skull] Mortal Wounds n / max` header (no empty slot
-  boxes), one card per wound with its D20, name and rules text, a warning once the track is full,
-  and **one row** carrying every action the track has — *Roll Mortal Wound (d20)*, *Add Mortal
-  Wound…* and *Rest (Full Restore)*, each a peer-sized button with an icon.
+  boxes) with the **Add Mortal Wound** icon beside its counter and compact **Recover / End Turn**
+  buttons alongside it. One card per wound follows with its D20, name and rules text, then a warning
+  once the track is full, and a row for *Roll Mortal Wound (d20)* and *Rest (Full Restore)* when
+  available.
 - **Edit mode** — renders the same block read-only.
 
 ### Death saves
@@ -413,6 +448,7 @@ Grimoire is built to support that freedom:
 
 - **Full color palette** — every sheet element (surfaces, text, borders, accents, resource bars,
   stat tokens, etc.) exposed as color swatches — no custom CSS required.
+  **Surfaces → Base** controls the base color used by inputs and other sheet elements.
 - **Theme presets** — one-click themes that replace the palette in a single click, including presets
   that match each app theme (Parchment, Mikami, Pitch Black) for a cohesive app + sheet look. Full
   list: Default, Midnight, Parchment, Mikami, Pitch Black, Solar, Ocean, Sakura, Dracula, Nord,

@@ -142,7 +142,7 @@ function stored(): Character {
 
 // ---- Placement and shape ---------------------------------------------------
 
-test('the strip sits below the turn actions and above the Mortal Wounds block', () => {
+test('the strip sits below the bars and above the Mortal Wounds toolbar', () => {
   const stripIndex = (block: Element) =>
     [
       ...block.querySelectorAll(
@@ -154,15 +154,16 @@ test('the strip sits below the turn actions and above the Mortal Wounds block', 
         : el.className.split(' ')[0],
     )
 
-  // View mode: bars → Recover / End Turn → strip → wounds.
+  // View mode: bars → strip → wounds, with turn actions in the wound toolbar.
   const view = renderStats(makePc({ customAttributes: [makeAttribute()] }))
   const viewBlock = view.container.querySelector('.stat-block--flat')!
   expect(stripIndex(viewBlock)).toEqual([
     'stat-bars',
-    'recover-action',
     'custom-attr-strip',
     'stat-mortals',
+    'recover-action',
   ])
+  expect(viewBlock.querySelector('.mw-toolbar .recover-action')).not.toBeNull()
   view.unmount()
 
   // Edit mode: the add row (Add Resource Bar + Add Attribute) sits above the

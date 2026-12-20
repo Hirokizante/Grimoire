@@ -196,6 +196,27 @@ export default function AbilityBlockCard({
     abilityId: ability.id,
   }
 
+  function renderSubAbilities(subAbilities: AbilityBlock[]) {
+    if (!subAbilities?.length) return null
+
+    return (
+      <div className="ability-card__sub-abilities">
+        {subAbilities.map((sub) => (
+          <SubAbilityBlock
+            key={sub.id}
+            ability={sub}
+            mode={mode}
+            character={character}
+            onToggleModifiers={onToggleModifiers}
+            onSetUses={onSetUses}
+            activateOverride={activateOverride}
+            actions={subAbilityActions?.(sub, ability)}
+          />
+        ))}
+      </div>
+    )
+  }
+
   return (
     <article className={'ability-card' + (isMinor ? ' ability-card--minor' : '')}>
       {/* View mode only: an edit-mode card's own footer (drag handle, Edit /
@@ -296,47 +317,18 @@ export default function AbilityBlockCard({
         </MarkdownText>
       )}
 
-      {ability.subAbilitiesUnderDescription?.length > 0 && (
-        <div className="ability-card__sub-abilities">
-          {ability.subAbilitiesUnderDescription.map((sub) => (
-            <SubAbilityBlock
-              key={sub.id}
-              ability={sub}
-              mode={mode}
-              character={character}
-              onToggleModifiers={onToggleModifiers}
-              onSetUses={onSetUses}
-              activateOverride={activateOverride}
-              actions={subAbilityActions?.(sub, ability)}
-            />
-          ))}
-        </div>
-      )}
+      {renderSubAbilities(ability.subAbilitiesUnderDescription)}
 
-      {overcharge && (
-        <div className="ability-card__overcharge">
-          <span className="ability-card__section-label">Overcharge</span>
-          <MarkdownText className="ability-card__overcharge-body" mode={mode} character={character} source={rollSource}>
-            {overcharge}
-          </MarkdownText>
-        </div>
-      )}
-
-      {ability.subAbilitiesUnderOvercharge?.length > 0 && (
-        <div className="ability-card__sub-abilities">
-          {ability.subAbilitiesUnderOvercharge.map((sub) => (
-            <SubAbilityBlock
-              key={sub.id}
-              ability={sub}
-              mode={mode}
-              character={character}
-              onToggleModifiers={onToggleModifiers}
-              onSetUses={onSetUses}
-              activateOverride={activateOverride}
-              actions={subAbilityActions?.(sub, ability)}
-            />
-          ))}
-        </div>
+      {(overcharge || ability.subAbilitiesUnderOvercharge?.length > 0) && (
+        <details className="ability-card__overcharge" open>
+          <summary className="ability-card__section-label">Overcharge</summary>
+          {overcharge && (
+            <MarkdownText className="ability-card__overcharge-body" mode={mode} character={character} source={rollSource}>
+              {overcharge}
+            </MarkdownText>
+          )}
+          {renderSubAbilities(ability.subAbilitiesUnderOvercharge)}
+        </details>
       )}
 
       {actions && <div className="ability-card__actions">{actions}</div>}

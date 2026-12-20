@@ -7,7 +7,7 @@
  */
 
 import { test, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 import CharacterSheetPage from '@/pages/CharacterSheetPage'
 import { NotificationProvider } from '@/context/NotificationContext'
@@ -97,6 +97,17 @@ test('default: the page canvas and background image are the character’s own', 
     backgroundColor: '#321321',
   })
   expect(screen.getByRole('button', { name: 'Customize' })).toBeInTheDocument()
+})
+
+test('the Base swatch changes the sheet palette independently of the page background', () => {
+  const { page, pc } = renderPage(false, 'midnight')
+  fireEvent.click(screen.getByRole('button', { name: 'Customize' }))
+  const base = screen.getByRole('textbox', { name: 'Base hex color' })
+  fireEvent.change(base, { target: { value: '#123456' } })
+  const config = useCharacterStore.getState().currentCharacter!.config
+  expect(config.colors.bgBase).toBe('#123456')
+  expect(config.pageBackgroundColor).toBe(pc.config.pageBackgroundColor)
+  expect(page.querySelector('.character-sheet')).toHaveStyle({ '--bg-base': '#123456' })
 })
 
 test('Match app theme: the page canvas follows the app theme and drops the image', () => {

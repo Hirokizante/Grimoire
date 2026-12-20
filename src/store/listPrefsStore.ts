@@ -1,12 +1,12 @@
 /**
- * Zustand store for list-page display preferences — the sort key and filter
- * selections on CharacterListPage, NPCListPage, and StatusCompendiumPage.
+ * Zustand store for list-page display preferences — sheet favorites, sort keys,
+ * and filter selections on the character, NPC, and status pages.
  *
  * NOTE: These are app-level UI preferences, like the app theme and home
  * animation — they live in localStorage (synchronously available before first
  * paint) rather than IndexedDB, so prefs survive page switches AND full site
- * reloads. One storage key pair per page; every page shares the same
- * ListSortKey union but has its own set of filter group ids.
+ * reloads. Players and NPCs share one ID space, so their favorites share a
+ * key. Each page has its own sort key and filter selections.
  *
  * Filters are TRI-STATE per option: unchecked → include → exclude → unchecked.
  * The selection is stored as { groupId: { value: mode } } where mode is
@@ -103,6 +103,8 @@ export function loadFilterSelection(
 }
 
 interface ListPrefsStoreState {
+  favoriteIds: ReadonlySet<string>
+  setFavorite: (id: string, favorite: boolean) => void
   /** Per-page sort keys. */
   characterSortKey: ListSortKey
   npcSortKey: ListSortKey
@@ -135,6 +137,20 @@ const SORT_KEYS = ['name', 'created', 'modified'] as const
 export type ListSortKey = (typeof SORT_KEYS)[number]
 
 const STORAGE_PREFIX = 'grimoire:list-prefs'
+const FAVORITES_KEY = `${STORAGE_PREFIX}:favorites`
+
+export function loadFavoriteIds(): Set<string> {
+  try {
+    const ids: unknown = JSON.parse(window.localStorage.getItem(FAVORITES_KEY) ?? '[]')
+    if (Array.isArray(ids)) {
+      return new Set(ids.filter((id) => typeof id === 'string' && id.length > 0))
+    }
+  } catch {
+    // Corrupt JSON or unavailable storage.
+  }
+  return new Set()
+}
+
 const SORT_STORAGE_KEYS: Record<ListPageId, string> = {
   characters: `${STORAGE_PREFIX}:characters:sort`,
   npcs: `${STORAGE_PREFIX}:npcs:sort`,
@@ -218,6 +234,21 @@ export function matchesFacet(
 }
 
 export const useListPrefsStore = create<ListPrefsStoreState>((set, get) => ({
+  favoriteIds: loadFavoriteIds(),
+  setFavorite: (id, favorite) => {
+    const current = get().favoriteIds
+    if (current.has(id) === favorite) return
+    const next = new Set(current)
+    if (favorite) next.add(id)
+    else next.delete(id)
+    try {
+      window.localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]))
+    } catch {
+      // Storage unavailable — keep favorites for this session.
+    }
+    set({ favoriteIds: next })
+  },
+
   characterSortKey: loadSortKey(SORT_STORAGE_KEYS.characters, SORT_KEYS, 'name'),
   npcSortKey: loadSortKey(SORT_STORAGE_KEYS.npcs, SORT_KEYS, 'name'),
   statusSortKey: loadSortKey(SORT_STORAGE_KEYS.statuses, SORT_KEYS, 'name'),

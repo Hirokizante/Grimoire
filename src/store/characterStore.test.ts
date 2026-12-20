@@ -8,6 +8,7 @@
 
 import { test, expect, beforeEach, vi } from 'vitest'
 import { useCharacterStore } from '@/store/characterStore'
+import { loadFavoriteIds, useListPrefsStore } from '@/store/listPrefsStore'
 import { createDefaultCharacter } from '@/constants/gameData'
 import type { Character } from '@/types'
 
@@ -87,6 +88,13 @@ beforeEach(() => {
     isRestoring: false,
     view: 'home',
   })
+})
+
+test('deleting a sheet removes its saved favorite', async () => {
+  const char = setupChar()
+  useListPrefsStore.getState().setFavorite(char.id, true)
+  await useCharacterStore.getState().deleteCharacter(char.id)
+  expect(loadFavoriteIds().has(char.id)).toBe(false)
 })
 
 // ---- Milestone flow -------------------------------------------------------

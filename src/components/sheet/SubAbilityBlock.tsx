@@ -318,8 +318,8 @@ export default function SubAbilityBlock({
       )}
 
       {overcharge && (
-        <div className="sub-ability-block__overcharge">
-          <span className="sub-ability-block__section-label">Overcharge</span>
+        <details className="sub-ability-block__overcharge" open>
+          <summary className="sub-ability-block__section-label">Overcharge</summary>
           <MarkdownText
             className="sub-ability-block__overcharge-body"
             mode={mode}
@@ -328,7 +328,7 @@ export default function SubAbilityBlock({
           >
             {overcharge}
           </MarkdownText>
-        </div>
+        </details>
       )}
 
       {activateBtn && (

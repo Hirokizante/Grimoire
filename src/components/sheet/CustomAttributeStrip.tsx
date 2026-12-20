@@ -1,8 +1,8 @@
 /**
  * CustomAttributeStrip — the player's own attributes, in the hero section.
  *
- * Rendered below the resource bars — and, in view mode, below the Recover /
- * End Turn row — and above the Mortal Wounds block, as a **horizontal** strip of
+ * Rendered below the resource bars and above the Mortal Wounds / turn-action
+ * toolbar, as a **horizontal** strip of
  * the same D&D-style attribute boxes the five Divergence Attributes use
  * (shorthand on top, value in the middle, full name underneath), centered so a
  * strip of two reads as deliberately placed rather than left-hanging.

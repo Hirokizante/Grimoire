@@ -1,5 +1,5 @@
 /**
- * Component tests for CharacterSheet's "Match app theme" mode.
+ * Component tests for character editing and the sheet's theme.
  *
  * Settings → Character Sheets → *Match app theme* turns a player sheet into
  * the presentation an NPC sheet always uses: the app theme's palette, the
@@ -10,7 +10,7 @@
  */
 
 import { test, expect, beforeEach, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 
 import CharacterSheet from '@/components/sheet/CharacterSheet'
 import { NotificationProvider } from '@/context/NotificationContext'
@@ -226,4 +226,89 @@ test('Match app theme: the whole style matches the NPC reference exactly', () =>
   for (const [name, value] of Object.entries(reference)) {
     expect(sheet.style.getPropertyValue(name), name).toBe(value)
   }
+})
+
+function editSheet(overrides: Partial<Character> = {}) {
+  const pc = { ...createDefaultCharacter(), ...overrides }
+  useCharacterStore.setState({ characters: [pc], currentCharacter: pc })
+  render(
+    <NotificationProvider>
+      <CharacterSheet mode="edit" />
+    </NotificationProvider>,
+  )
+  return () => useCharacterStore.getState().currentCharacter!
+}
+
+function setCount(label: string, value: string) {
+  const field = screen.getByLabelText(label)
+  fireEvent.change(field, { target: { value } })
+  fireEvent.blur(field)
+}
+
+test('manual progression changes neither apply level-up rewards nor discard slotted abilities', () => {
+  const minor = { ...createDefaultCharacter().basicAttack, isMinor: true }
+  const current = editSheet({ slottedAbilities: [minor] })
+  const { attributes, skills, abilityPool } = current()
+  setCount('Milestones', '6')
+  expect(current()).toMatchObject({ milestones: 6, attributes, skills, maxAbilitySlots: 3, maxFP: 3 })
+  expect(screen.getByText('Save DC').closest('.stat-token')).toHaveTextContent('13')
+  expect(screen.getByText('+3', { selector: '.stat-token__bonus' })).toBeInTheDocument()
+  setCount('Milestones', '0')
+  expect(screen.getByText('Save DC').closest('.stat-token')).toHaveTextContent('10')
+  setCount('Ability Slots', '0')
+  expect(current()).toMatchObject({ maxAbilitySlots: 0, slottedAbilities: [minor], abilityPool })
+  expect(screen.getByText(/0.5 slots in use/)).toBeInTheDocument()
+  expect(screen.getByText('0.5 / 0 slots')).toHaveClass('sheet-section__counter--over')
+  setCount('Ability Slots', '4')
+  expect(screen.queryByText(/slots in use/)).toBeNull()
+})
+
+test('lowering the FP cap limits remaining points, raising it does not refill them', () => {
+  const current = editSheet({ currentFP: 2 })
+  for (const invalid of ['', '-1', '1.5', '9007199254740992']) {
+    setCount('Max Fate Points', invalid)
+    expect(screen.getByLabelText('Max Fate Points')).toHaveValue(3)
+    expect(current()).toMatchObject({ maxFP: 3, currentFP: 2 })
+  }
+  setCount('Max Fate Points', '1')
+  expect(current()).toMatchObject({ maxFP: 1, currentFP: 1 })
+  setCount('Max Fate Points', '10000000000')
+  expect(current()).toMatchObject({ maxFP: 10000000000, currentFP: 1 })
+  setCount('Max Fate Points', '0')
+  expect(current()).toMatchObject({ maxFP: 0, currentFP: 0 })
+})
+
+test('resource corrections respect limits and leave wounds and other counters intact', () => {
+  const bar = { id: 'a', name: 'Mana', current: 0, max: 6, color: '#123456', refillsOnRecover: false }
+  const current = editSheet({ customResourceBars: [bar], deathSaves: { successes: 0, failures: 1 } })
+  fireEvent.click(screen.getByText('Resources and death saves'))
+  setCount('Temp HP', '7')
+  setCount('Current HP', '0')
+  setCount('Current Endurance', '5')
+  setCount('Current Action Points', '1')
+  setCount('Current Fate Points', '2')
+  setCount('Mana', '4')
+  setCount('Death save successes', '2')
+  setCount('Death save failures', '4')
+  setCount('Current HP', '999')
+  setCount('Current Fate Points', '4')
+  expect(current()).toMatchObject({
+    tempHP: 7, currentHP: 0, currentEND: 5, currentAP: 1, currentFP: 2,
+    customResourceBars: [{ ...bar, current: 4 }],
+    deathSaves: { successes: 2, failures: 1 },
+    mortalWounds: [null, null],
+  })
+})
+
+test('removing a portrait requires confirmation and restores the empty portrait', () => {
+  const current = editSheet({ portrait: 'data:image/png;base64,AA==' })
+  const remove = screen.getByRole('button', { name: 'Remove portrait' })
+  fireEvent.click(remove)
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  expect(current().portrait).toBeTruthy()
+  fireEvent.click(remove)
+  const dialog = screen.getByRole('dialog', { name: 'Remove portrait?' })
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }))
+  expect(current().portrait).toBeNull()
+  expect(remove).not.toBeInTheDocument()
 })

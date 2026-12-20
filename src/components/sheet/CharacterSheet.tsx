@@ -7,7 +7,7 @@
  * Abilities, Ability Pool).
  *
  * Layout order (top → bottom):
- *   1. Hero Section — portrait, name, Combat Stats, Attributes (horizontal)
+ *   1. Hero Section — portrait, name, Attributes strip, Combat Stats
  *   2. Core Ability — innate, basic attack, fatebreaker
  *   3. Slotted Abilities — draggable card grid (max 3 per row)
  *   4. Ability Pool — draggable card grid (max 3 per row)
@@ -45,6 +45,7 @@ import SlottedAbilitiesSection from '@/components/sheet/SlottedAbilitiesSection'
 import TabBar from '@/components/sheet/TabBar'
 
 import '@/components/sheet/sheet.css'
+import '@/components/sheet/player-hero.css'
 
 export interface CharacterSheetProps {
   character?: Character

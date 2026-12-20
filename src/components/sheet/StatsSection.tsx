@@ -8,11 +8,10 @@
  *   - MortalWoundRoller for the wound track (counter + cards + actions)
  *   - DeathSaveTracker (shown when knocked out: 0 HP + 2 Mortal Wounds)
  *
- * In **edit mode**, the trackers are read-only — only the calculated stats and
- * bars are shown, with any wound on the track rendered as the read-out it is
- * (edit mode is for building the sheet, not playing it).
+ * In **edit mode**, the bars and wound track are read-only. CharacterValues
+ * handles manual corrections above this section on the player sheet.
  *
- * The six derived stats (Milestones, Evasion, Armor, Movement, Save DC, END
+ * The six combat stats (Milestones, Evasion, Armor, Movement, Save DC, END
  * Recovery) are displayed as stylized "stat tokens" with icons and accent
  * colors for visual flair. The accents are the character's own sheet colors by
  * default; a GM panel overrides them with the app theme's shared stat palette
@@ -67,9 +66,9 @@ export interface StatsSectionProps {
   /**
    * "section" (default) wraps the stats in a full `.sheet-section` card.
    * "flat" renders the content without a section wrapper so it can be
-   * embedded inside the hero section.
+   * embedded in GM panels. "hero" groups controls for the player sheet.
    */
-  variant?: 'section' | 'flat'
+  variant?: 'section' | 'flat' | 'hero'
   /**
    * Hide the HP bar (and its dialog trigger). Used by GM Screen panels, whose
    * header already carries an HP bar with its own steppers and Damage dialog —
@@ -108,8 +107,8 @@ export interface StatsSectionProps {
    * button beside "Add Resource Bar").
    *
    * The hero section opts in — that is where the strip belongs: with the
-   * resource bars above it (turn actions first, in view mode) and the Mortal
-   * Wounds block below. A GM Screen panel (which renders this same section with
+   * resource bars above it and the Mortal Wounds / turn-action row below.
+   * A GM Screen panel (which renders this same section with
    * `variant="flat"`) leaves it off: a custom attribute is part of the player's
    * own sheet, and the panel is there to run the encounter.
    */
@@ -130,17 +129,7 @@ export interface StatsSectionProps {
 interface StatToken {
   label: string
   value: number | string
-  /**
-   * A second number that belongs to this stat, printed beside its label as
-   * `+N` on the same line. Omitted when there is nothing to show (a zero
-   * bonus), so an unmodified stat prints no badge at all.
-   *
-   * Only Milestones has one (the bonus it grants), and it used to be a second
-   * line — "+2 bonus" under the label. That line was what made this token
-   * taller than the five beside it, and reserving its height on every token to
-   * keep the row uniform cost the row ~13px of slack. Inlined, the row is one
-   * line of stat and needs no reservation at all.
-   */
+  /** Milestone bonus, beside the value on the hero and beside the label in panels. */
   bonus?: number
   icon: AppIcon
   /** Hex color used for stripe + icon. */
@@ -210,12 +199,13 @@ export default function StatsSection({
   // with the store's damage pipeline (see `lib/mortalWounds.ts`).
   const isKnockedOut = isKnockedOutNow(character.mortalWounds, character.currentHP)
 
+  const isHero = variant === 'hero'
   const sectionClass =
-    variant === 'flat'
+    variant !== 'section'
       ? 'stat-block--flat'
       : 'sheet-section sheet-section--stats'
   const headingClass =
-    variant === 'flat'
+    variant !== 'section'
       ? 'stat-block__heading'
       : 'sheet-section__heading'
 
@@ -246,6 +236,9 @@ export default function StatsSection({
             tokenLabels,
             modified,
           )
+          const bonus = token.bonus != null && (
+            <span className="stat-token__bonus">{formatModifierValue(token.bonus)}</span>
+          )
           return (
             <div
               key={token.label}
@@ -256,6 +249,7 @@ export default function StatsSection({
               <div className="stat-token__left">
                 <Icon className="stat-token__icon" size={18} strokeWidth={2.2} />
                 <span className="stat-token__value">{token.value}</span>
+                {isHero && bonus}
                 {modified && (
                   <span className="stat-token__delta">
                     {formatModifierValue(token.delta as number)}
@@ -265,14 +259,7 @@ export default function StatsSection({
               <div className="stat-token__right">
                 <span className="stat-token__line">
                   <span className="stat-token__label">{label}</span>
-                  {/* The milestone bonus, inline with the label: "+2" beside
-                   *  "Miles", read as one phrase. Kept out of the ellipsised
-                   *  label so a narrow token can never truncate the number. */}
-                  {token.bonus != null && (
-                    <span className="stat-token__bonus">
-                      {formatModifierValue(token.bonus)}
-                    </span>
-                  )}
+                  {!isHero && bonus}
                 </span>
               </div>
             </div>
@@ -283,11 +270,11 @@ export default function StatsSection({
       <div className="stat-bars">
         {!hideHP && (
           <ResourceBar
+            inline={isHero}
             label="HP"
             value={character.currentHP}
             max={maxHP}
             color="var(--hp-bar-color)"
-            continuous={maxHP > 30}
             interactive={isView}
             onSpend={() => {
               // Spending HP = taking 1 raw damage. The step runs the whole
@@ -306,35 +293,8 @@ export default function StatsSection({
             labelTitle={isView ? 'Click to apply damage or heal' : undefined}
           />
         )}
-        {character.tempHP > 0 && (
-          <ResourceBar
-            label="Temp HP"
-            value={character.tempHP}
-            max={character.tempHP}
-            color="var(--fp-bar-color)"
-          />
-        )}
         <ResourceBar
-          label="Fate Points"
-          value={character.currentFP}
-          max={character.maxFP}
-          color="var(--fp-bar-color)"
-          interactive={isView}
-          onSpend={() => spendFP(character.id, 1)}
-          onRestore={() => restoreFP(character.id, 1)}
-        />
-        {!hideAP && (
-          <ResourceBar
-            label="Action Points"
-            value={character.currentAP}
-            max={MAX_AP}
-            color="var(--ap-bar-color)"
-            interactive={isView}
-            onSpend={() => spendAP(character.id, 1)}
-            onRestore={() => restoreAP(character.id, 1)}
-          />
-        )}
-        <ResourceBar
+          inline={isHero}
           label="Endurance"
           value={character.currentEND}
           max={MAX_END}
@@ -343,9 +303,43 @@ export default function StatsSection({
           onSpend={() => spendEND(character.id, 1)}
           onRestore={() => restoreEND(character.id, 1)}
         />
+        {character.tempHP > 0 && (
+          <ResourceBar
+            inline={isHero}
+            label="Temp HP"
+            value={character.tempHP}
+            max={character.tempHP}
+            color="var(--fp-bar-color)"
+          />
+        )}
+        <div className={'stat-bars__points' + (hideAP ? ' stat-bars__points--single' : '')}>
+          {!hideAP && (
+            <ResourceBar
+              inline={isHero}
+              label="Action Points"
+              value={character.currentAP}
+              max={MAX_AP}
+              color="var(--ap-bar-color)"
+              interactive={isView}
+              onSpend={() => spendAP(character.id, 1)}
+              onRestore={() => restoreAP(character.id, 1)}
+            />
+          )}
+          <ResourceBar
+            inline={isHero}
+            label="Fate Points"
+            value={character.currentFP}
+            max={character.maxFP}
+            color="var(--fp-bar-color)"
+            interactive={isView}
+            onSpend={() => spendFP(character.id, 1)}
+            onRestore={() => restoreFP(character.id, 1)}
+          />
+        </div>
         {customResourceBars.map((bar) => (
           <div key={bar.id} className="resource-bar-wrapper">
             <ResourceBar
+              inline={isHero}
               label={bar.name}
               value={bar.current}
               max={bar.max}
@@ -434,12 +428,10 @@ export default function StatsSection({
         onClose={() => setAttributeToEdit(null)}
       />
 
-      {isView && <RecoverAction characterId={character.id} />}
+      {isView && hideMortalWounds && <RecoverAction characterId={character.id} />}
 
-      {/* The player's own attributes — a horizontal, centered strip below the
-        * turn actions (Recover / End Turn, view mode only) and above the Mortal
-        * Wounds block. In edit mode, where there are no turn actions, it follows
-        * the resource bars directly. */}
+      {/* Custom attributes follow the resource bars, above the Mortal Wounds
+        * toolbar and its compact turn actions. */}
       {showCustomAttributes && (
         <CustomAttributeStrip
           character={character}
@@ -456,7 +448,11 @@ export default function StatsSection({
         * not playing it. */}
       {!hideMortalWounds && (isView || character.mortalWounds.some((w) => w != null)) && (
         <div className="stat-mortals">
-          <MortalWoundRoller character={character} readOnly={!isView} />
+          <MortalWoundRoller
+            character={character}
+            readOnly={!isView}
+            headerActions={isView ? <RecoverAction characterId={character.id} hero={isHero} /> : undefined}
+          />
         </div>
       )}
 

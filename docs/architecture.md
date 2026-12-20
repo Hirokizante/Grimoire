@@ -44,9 +44,10 @@ Zustand stores manage all application state:
   filterable by character.
 - **`statusStore`** — the status-condition compendium: CRUD, icon picking, and bundling referenced
   statuses into character exports. Persisted to IndexedDB.
-- **`listPrefsStore`** — remembered list-page display prefs (sort key + filter selections for the
-  character list, NPC list, and status compendium). Persisted to localStorage so choices survive
-  page switches and reloads.
+- **`listPrefsStore`** — stores each list's sort key and filters in localStorage, along with
+  favorite sheet IDs under `grimoire:list-prefs:favorites`. Characters and NPCs share a set of
+  IDs. Each page filters its sheets before `SheetGallery` sorts favorites first. Deleting a
+  sheet clears its favorite after the IndexedDB deletion succeeds.
 - **`appThemeStore` / `uiStyleStore` / `homeAnimationStore` / `gmPanelThemeStore` /
   `characterSheetThemeStore` / `diceDisplayStore`** — app-level UI preferences persisted to
   localStorage (synchronously available before first paint): the app chrome theme, the UI style (the
