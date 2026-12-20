@@ -349,6 +349,38 @@ test('a custom tab shifts its sections with the heading arrows', async ({
   await expect(page.locator('.section-reorder__btn')).toHaveCount(0)
 })
 
+test('removing one custom ability keeps its section and other abilities', async ({ page }) => {
+  await gotoHome(page)
+  await createPlayer(page, 'Vex')
+  await page.getByRole('tab', { name: 'Edit' }).click()
+  await page.getByRole('button', { name: 'Add new tab' }).click()
+  await page.getByRole('textbox').last().press('Enter')
+  await addSection(page, /^Ability Block/)
+
+  const section = sections(page.locator('.custom-tab-content')).first()
+  await addAbility(page, section, 'Rush')
+  await addAbility(page, section, 'Payback')
+  const remove = card(section, 'Payback').getByRole('button', { name: 'Remove' })
+  await expect(remove).toBeVisible()
+  await remove.click()
+  const dialog = page.getByRole('dialog', { name: 'Remove Ability?' })
+  await expect(dialog).toContainText('Payback')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(abilityNames(section)).toHaveText(['Rush', 'Payback'])
+
+  await remove.click()
+  await dialog.getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect(abilityNames(section)).toHaveText(['Rush'])
+
+  await settleAutosave(page)
+  await page.reload()
+  await page.getByRole('button', { name: 'Characters' }).first().click()
+  await sheetCard(page, 'Vex').click()
+  await page.getByRole('tab', { name: 'New Tab' }).click()
+  await expect(abilityNames(section)).toHaveText(['Rush'])
+  await expect(section.getByRole('button', { name: 'Remove' })).toHaveCount(0)
+})
+
 test('a custom tab drags ability cards between its ability sections', async ({
   page,
 }) => {

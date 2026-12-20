@@ -48,12 +48,14 @@ export default function CustomAbilitySection({
   const isEdit = mode === 'edit'
   const addCustomAbility = useCharacterStore((s) => s.addCustomAbility)
   const updateCustomAbility = useCharacterStore((s) => s.updateCustomAbility)
+  const removeCustomAbility = useCharacterStore((s) => s.removeCustomAbility)
   const renameCustomSection = useCharacterStore((s) => s.renameCustomSection)
   const removeCustomSection = useCharacterStore((s) => s.removeCustomSection)
   const { copyAbility } = useAbilityClipboard()
 
   const [editing, setEditing] = useState<AbilityBlock | null>(null)
   const [showEditor, setShowEditor] = useState(false)
+  const [abilityToRemove, setAbilityToRemove] = useState<AbilityBlock | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   const [renaming, setRenaming] = useState(false)
@@ -260,6 +262,13 @@ export default function CustomAbilitySection({
               >
                 Copy
               </button>
+              <button
+                type="button"
+                className="btn btn--ghost ability-card__action-btn ability-card__action-btn--danger"
+                onClick={() => setAbilityToRemove(ability)}
+              >
+                Remove
+              </button>
             </>
           )}
         />
@@ -273,6 +282,25 @@ export default function CustomAbilitySection({
       />
 
       {subAbilityEditorModal}
+
+      {abilityToRemove && (
+        <ConfirmModal
+          title="Remove Ability?"
+          message={
+            <>
+              Are you sure you want to remove{' '}
+              <strong>{abilityToRemove.name || 'Untitled Ability'}</strong> from{' '}
+              <strong>{section.name}</strong>? This cannot be undone.
+            </>
+          }
+          confirmLabel="Remove"
+          onConfirm={() => {
+            removeCustomAbility(tabId, section.id, abilityToRemove.id)
+            setAbilityToRemove(null)
+          }}
+          onClose={() => setAbilityToRemove(null)}
+        />
+      )}
 
       {showDeleteConfirm && (
         <ConfirmModal
