@@ -4,51 +4,67 @@ All notable changes to Grimoire are documented here. This project is in alpha:
 storage format may change between pre-1.0 releases, so export (or back up) your
 characters regularly.
 
-## Unreleased
+## v0.15.0-alpha — 2026-12-20
 
-### Added
+The character sheet release. Seven changes since `v0.14.0-alpha` bring rolls
+and combat controls together at the top of the sheet. You can **pin favorite
+sheets**, **correct progression** without leveling up, and arrange custom tabs
+to suit your character. On the GM Screen, number badges distinguish NPCs that
+share a name.
 
-- **Edit character progression** — correct Milestones, Ability Slots and Max Fate Points
-  directly in Edit mode without editing JSON. You can also correct resources and death
-  saves, remove a portrait and customize the base color. `CharacterSheet.test.tsx` covers
-  limits, slot overflow and portrait removal. `e2e/hero-layout.spec.ts` checks that changes
-  survive a reload, carry through to Level Up and appear in the exported sheet.
-- **Reorder character sheet tabs** — in Edit mode, drag custom tabs into the order you want
-  or use the keyboard on a tab’s grip. Main stays first and the open tab stays selected.
-  `e2e/custom-sections.spec.ts` covers pointer and keyboard moves, cancellation, view mode
-  and the saved order after a reload.
-- **Collapsible Overcharge** — select the Overcharge heading on an Ability Block to
-  hide its text and nested sub-abilities while keeping the description visible.
+**No migration to run** — IndexedDB stays at version 5. Favorites live in
+this browser’s localStorage. Tab order and manual corrections use the existing
+character fields.
+
+### Player sheet and combat controls
+
+- **Roll from the header** — the five rollable attributes now sit beside the
+  portrait and name. Combat stats share a row on wider sheets.
+- **Manage a turn** — each resource groups its − and + buttons around the
+  count, and HP has a visible **Damage / Heal** action. **End Turn** sits beside
+  **Recover** and the Mortal Wounds counter.
+- **On phones**, open **Sheet actions** (⋮) for Level Up, Customize and Export.
+  Action Points and Fate Points stack when space is tight.
+  `e2e/hero-layout.spec.ts` covers responsive layouts and keyboard controls.
+
+### Progression and manual corrections
+
+- **Edit → Progression** lets you correct Milestones, Ability Slots and Max
+  Fate Points without applying level-up bonuses. Lowering the slot limit keeps
+  equipped abilities in place and flags the excess. Lowering Max Fate Points
+  also caps current Fate Points.
+- **Resources and death saves** lets you correct current values directly.
+  You can also remove a portrait and customize the base color.
+- **Testing.** `CharacterSheet.test.tsx` covers limits, slot overflow and portrait
+  removal. `e2e/hero-layout.spec.ts` checks that corrections survive a reload,
+  carry through to Level Up and appear in the exported sheet.
+
+### Favorites, custom tabs and Ability Blocks
+
+- **Favorite sheets** — click or tap the star on a card or row to pin a
+  character or NPC to the top of its list. Select the star again to unpin it.
+  `e2e/sheet-favorites.spec.ts` covers hover, keyboard and touch controls,
+  sorting, and persistence.
+- **Reorder custom tabs** — in Edit mode, drag a tab by its grip or use the
+  keyboard. Main stays first and the open tab stays selected.
+- **Remove a single ability** — custom tabs were missing the **Remove** action
+  on individual cards. In Edit mode, select **Remove** and confirm to delete
+  just that ability. `e2e/custom-sections.spec.ts` checks tab order, cancellation,
+  and that the other abilities remain after a reload.
+- **Collapsible Overcharge** — select the Overcharge heading on an Ability Block
+  to hide its text and nested sub-abilities while keeping the description visible.
   Sections start expanded. `e2e/ability-overcharge.spec.ts` covers mouse and
   keyboard controls and independent toggles on sub-abilities.
-- **Favorite sheets** — keep frequently used characters and NPCs at the top of their lists.
-  Click or tap the star on a card or row to pin or unpin it. The browser remembers favorites
-  across reloads. `e2e/sheet-favorites.spec.ts` covers hover, keyboard and touch controls,
-  sorting, and persistence.
 
-### Changed
+### GM Screen NPC badges
 
-- **Player sheet layout** — the five rollable attributes now sit with the portrait and name.
-  Combat stats share a row on wider sheets. Each resource groups its − and + buttons around
-  the count, and HP has a visible **Damage / Heal** action. **End Turn** is the primary action
-  beside **Recover** and the Mortal Wounds counter. On phones, open **Sheet actions** (⋮) for
-  Level Up, Customize and Export. Action Points and Fate Points stack when space is tight.
-
-### NPC instance names drop their numbers
-
-- **No more "Bandit 2"** — spawning multiple instances of one NPC base no
-  longer renames them with a numeric suffix. Every instance is labelled with
-  the base's own name (a GM's rename still wins), and instances are told apart
-  by their **number badge** instead. No stored data changes shape: existing
-  panels keep whatever label they carry, and panels whose label was an
-  auto-numbered default are no longer distinguishable by name on the screen
-  (their badge takes over).
-- **The number badge is everywhere the panel is** — the instance's 1-based
-  ordinal among the screen's instances of the same base (shown only when that
-  base has more than one instance) already rode the drawer card, the rail
-  portrait and the encounter sheet header; the **grid panel header now carries
-  it too**, so both GM Screen views identify instances the same way. The
-  ordinal follows panel order, so reordering renumbers the badges.
+- **New instances keep the base name.** Spawn two Bandits and both read
+  “Bandit”, with badges **1** and **2**. Existing labels and custom names stay
+  intact. A lone instance has no badge.
+- **Badges follow panel order** in the grid header, drawer, portrait rail and
+  encounter sheet. Reordering the panels updates the numbers in both views.
+  `e2e/gm-screen.spec.ts` checks the grid badges and selection in the drawer
+  and rail.
 
 ## v0.14.0-alpha — 2026-09-21
 
