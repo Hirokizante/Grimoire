@@ -66,6 +66,9 @@ Grimoire is built to support that freedom:
   nested under them (a sub-ability is bound to its parent and cannot be slotted on its own). Only
   the use steppers stay — a counter is not an activation.
 - **Minor Abilities** — flagged abilities that occupy half a slot instead of a full one.
+- **Overcharge** starts expanded on each ability card. Click or tap the heading, or focus it
+  and press Enter or Space, to hide or show its text and any sub-abilities under it.
+  A sub-ability's own Overcharge section opens and closes independently.
 - **Ability templates** — pre-filled starting points for common ability types (melee, ranged, buff,
   debuff) that remain fully editable.
 - **Duplicate, copy & paste ability blocks** — in edit mode every ability card carries

@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test'
+
+test('Overcharge folds its text and sub-abilities independently of the description', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Characters' }).first().click()
+  await page.getByRole('button', { name: /Create New Character|^New$/ }).first().click()
+  await page.getByLabel('Character Name').fill('Vex')
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  await page.getByRole('tab', { name: 'Edit' }).click()
+
+  const slotted = page.locator('.sheet-section--slotted')
+  await slotted.getByRole('button', { name: '+ Add Ability' }).click()
+  const editor = page.getByRole('dialog', { name: 'New Ability' })
+  await editor.getByPlaceholder('Ability name').fill('Storm')
+  await editor.getByLabel('Description', { exact: true }).fill('Summon rain.')
+  await editor.getByLabel('Overcharge').fill('Call lightning.')
+  await editor.getByRole('button', { name: '+ Add Sub-Ability' }).last().click()
+  const subEditor = editor.locator('.ability-editor__sub-panel')
+  await subEditor.getByPlaceholder('Ability name').fill('Thunder')
+  await subEditor.getByLabel('Overcharge').fill('Stun the target.')
+  await subEditor.getByRole('button', { name: 'Save', exact: true }).click()
+  await editor.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByRole('tab', { name: 'View', exact: true }).click()
+
+  const toggle = slotted.locator('.ability-card__section-label')
+  const sub = slotted.locator('.sub-ability-block')
+  await expect(sub.getByText('Stun the target.')).toBeVisible()
+  await sub.getByText('Overcharge').click()
+  await expect(sub.getByText('Stun the target.')).toBeHidden()
+  await expect(slotted.getByText('Call lightning.')).toBeVisible()
+
+  await toggle.click()
+  await expect(slotted.getByText('Summon rain.')).toBeVisible()
+  await expect(slotted.getByText('Call lightning.')).toBeHidden()
+  await expect(sub).toBeHidden()
+
+  await toggle.press('Enter')
+  await expect(slotted.getByText('Call lightning.')).toBeVisible()
+  await expect(sub).toBeVisible()
+  await expect(sub.getByText('Stun the target.')).toBeHidden()
+  await sub.getByText('Overcharge').press('Space')
+  await expect(sub.getByText('Stun the target.')).toBeVisible()
+})

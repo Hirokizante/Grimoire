@@ -1977,11 +1977,19 @@
 }
 
 .ability-card__overcharge {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
   padding-top: 0.4rem;
   border-top: 1px solid var(--border-soft);
+}
+
+.ability-card__section-label,
+.sub-ability-block__section-label {
+  cursor: pointer;
+  line-height: 1.5rem;
+}
+
+.ability-card__section-label:hover,
+.sub-ability-block__section-label:hover {
+  color: var(--text-primary);
 }
 
 .ability-card__section-label {
@@ -1993,6 +2001,7 @@
 }
 
 .ability-card__overcharge-body {
+  margin-top: 0.25rem;
   font-size: 0.86rem;
   line-height: 1.5;
   color: var(--text-secondary);
@@ -2923,11 +2932,10 @@
 .sub-ability-block__section-label {
   font-size: 0.7rem;
   color: var(--text-muted);
-  display: block;
-  margin-bottom: 0.15rem;
 }
 
 .sub-ability-block__overcharge-body {
+  margin-top: 0.15rem;
   font-size: 0.82rem;
   color: var(--text-secondary);
 }

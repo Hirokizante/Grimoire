@@ -8,6 +8,10 @@ characters regularly.
 
 ### Added
 
+- **Collapsible Overcharge** — select the Overcharge heading on an Ability Block to
+  hide its text and nested sub-abilities while keeping the description visible.
+  Sections start expanded. `e2e/ability-overcharge.spec.ts` covers mouse and
+  keyboard controls and independent toggles on sub-abilities.
 - **Favorite sheets** — keep frequently used characters and NPCs at the top of their lists.
   Click or tap the star on a card or row to pin or unpin it. The browser remembers favorites
   across reloads. `e2e/sheet-favorites.spec.ts` covers hover, keyboard and touch controls,
