@@ -8,11 +8,10 @@
  *   - MortalWoundRoller for the wound track (counter + cards + actions)
  *   - DeathSaveTracker (shown when knocked out: 0 HP + 2 Mortal Wounds)
  *
- * In **edit mode**, the trackers are read-only — only the calculated stats and
- * bars are shown, with any wound on the track rendered as the read-out it is
- * (edit mode is for building the sheet, not playing it).
+ * In **edit mode**, the bars and wound track are read-only. CharacterValues
+ * handles manual corrections above this section on the player sheet.
  *
- * The six derived stats (Milestones, Evasion, Armor, Movement, Save DC, END
+ * The six combat stats (Milestones, Evasion, Armor, Movement, Save DC, END
  * Recovery) are displayed as stylized "stat tokens" with icons and accent
  * colors for visual flair. The accents are the character's own sheet colors by
  * default; a GM panel overrides them with the app theme's shared stat palette
@@ -276,7 +275,6 @@ export default function StatsSection({
             value={character.currentHP}
             max={maxHP}
             color="var(--hp-bar-color)"
-            continuous={maxHP > 30}
             interactive={isView}
             onSpend={() => {
               // Spending HP = taking 1 raw damage. The step runs the whole

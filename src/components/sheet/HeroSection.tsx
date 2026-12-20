@@ -7,6 +7,7 @@ import { Star, Paintbrush, ArrowUpFromLine, MoreVertical } from '@/components/ui
 
 import PortraitUploader from '@/components/sheet/PortraitUploader'
 import AttributesSection from '@/components/sheet/AttributesSection'
+import CharacterValues from '@/components/sheet/CharacterValues'
 import StatsSection from '@/components/sheet/StatsSection'
 import SheetLabelPills from '@/components/sheet/SheetLabelPills'
 import EditLabelsModal from '@/components/sheet/EditLabelsModal'
@@ -43,7 +44,7 @@ export default function HeroSection({ character, mode = 'view', onLevelUp, onCus
   const setName = (value: string) =>
     update((c) => ({ ...c, name: value }))
 
-  const setPortrait = (value: string) =>
+  const setPortrait = (value: string | null) =>
     update((c) => ({ ...c, portrait: value }))
 
   return (
@@ -63,7 +64,7 @@ export default function HeroSection({ character, mode = 'view', onLevelUp, onCus
             />
           )}
           {isEdit && (
-            <PortraitUploader onUpdate={setPortrait} />
+            <PortraitUploader portrait={character.portrait} onUpdate={setPortrait} />
           )}
         </div>
 
@@ -131,6 +132,8 @@ export default function HeroSection({ character, mode = 'view', onLevelUp, onCus
           variant="strip"
         />
       </div>
+
+      {isEdit && <CharacterValues character={character} />}
 
       <div className="hero-section__stats-row">
         <StatsSection

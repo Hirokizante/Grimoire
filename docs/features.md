@@ -40,6 +40,15 @@ Grimoire is built to support that freedom:
 - **Sheet actions** — Level Up, Customize and Export sit beside the character name. On narrow
   sheets, open the **Sheet actions** button (⋮) to reach them. Customize is available when
   the sheet uses its own theme.
+- **Progression** — in Edit mode, set **Milestones**, **Ability Slots** and **Max Fate Points**
+  below the attributes. Enter a whole number starting at zero. Press Enter or leave the field
+  to save, or press Escape to cancel. Changing Milestones updates the milestone bonus and
+  Save DC. Use **Level Up** to choose advancement rewards. Lowering the slot limit keeps every
+  equipped ability and flags any overflow. Lowering the Fate Point limit caps remaining points,
+  and raising it leaves the current count alone.
+- **Resources and death saves** — expand this row under Progression to correct current HP,
+  temporary HP, Endurance, Action Points, Fate Points, custom resources and death saves.
+  Corrections leave wounds unchanged. Use **Damage / Heal** in View mode for combat.
 - **Combat Stats** — the six stats share one row on wide sheets and two rows on narrow sheets.
   HP and Endurance span the full width. Action Points and Fate Points sit side by side on
   wide sheets and stack on narrow ones. Temporary HP and custom resources appear when present.
@@ -283,6 +292,8 @@ Grimoire is built to support that freedom:
 - **Portrait upload** — square-crop your portrait first (rule-of-thirds grid overlay with a zoom
   slider), then it is compressed and stored as a base64 dataURL (max 512px, JPEG 0.85 quality); "Use
   Original" skips the crop.
+- **Remove a portrait** — in Edit mode, select **Remove** under a character or NPC portrait
+  and confirm to clear it.
 - **Physical description & backstory** — Markdown-supported bio fields.
 
 ---
@@ -437,6 +448,7 @@ Grimoire is built to support that freedom:
 
 - **Full color palette** — every sheet element (surfaces, text, borders, accents, resource bars,
   stat tokens, etc.) exposed as color swatches — no custom CSS required.
+  **Surfaces → Base** controls the base color used by inputs and other sheet elements.
 - **Theme presets** — one-click themes that replace the palette in a single click, including presets
   that match each app theme (Parchment, Mikami, Pitch Black) for a cohesive app + sheet look. Full
   list: Default, Midnight, Parchment, Mikami, Pitch Black, Solar, Ocean, Sakura, Dracula, Nord,

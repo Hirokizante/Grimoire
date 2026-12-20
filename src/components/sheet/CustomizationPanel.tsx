@@ -62,6 +62,7 @@ const COLOR_GROUPS: {
       { key: 'bgSurface', label: 'Card' },
       { key: 'bgSurfaceRaised', label: 'Raised' },
       { key: 'bgSurfaceHover', label: 'Hover' },
+      { key: 'bgBase', label: 'Base' },
     ],
   },
   {
@@ -524,6 +525,7 @@ function ColorSwatch({
       <input
         type="text"
         className="customize__hex-input"
+        aria-label={`${label} hex color`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onClick={(e) => e.stopPropagation()}

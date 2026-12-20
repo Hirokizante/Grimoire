@@ -3,6 +3,7 @@
  * and phone-width overflow. Runs against the production preview.
  */
 
+import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 async function createPlayer(page: Page) {
@@ -313,4 +314,50 @@ test('keyboard users can spend resources, end a turn and roll an attribute', asy
   await expect(ap).toHaveText('3 / 3')
   await hero.getByRole('button', { name: /Roll Martial/ }).press('Enter')
   await expect(page.locator('.dice-modal__total')).toBeVisible()
+})
+
+test('manual sheet corrections survive reload and export', async ({ page }) => {
+  await createPlayer(page)
+  const count = (name: string) => page.getByRole('spinbutton', { name, exact: true })
+  await page.getByRole('tab', { name: 'Edit', exact: true }).click()
+  await count('Milestones').fill('5')
+  await count('Ability Slots').fill('8')
+  const maxFP = count('Max Fate Points')
+  await maxFP.fill('')
+  await maxFP.pressSequentially('12')
+  await maxFP.press('Enter')
+  const fp = resource(page, 'Fate Points').locator('.resource-bar__value')
+  await expect(fp).toHaveText('3 / 12')
+  await maxFP.fill('0')
+  await maxFP.press('Escape')
+  await expect(maxFP).toHaveValue('12')
+  await page.getByText('Resources and death saves', { exact: true }).click()
+  await count('Current Fate Points').fill('9')
+  await count('Death save failures').fill('1')
+  await page.getByRole('tab', { name: 'View', exact: true }).click()
+  await expect(count('Milestones')).toHaveCount(0)
+  await expect(fp).toHaveText('9 / 12')
+  await expect(page.locator('.stat-token__bonus')).toHaveText('+2')
+  await expect(page.locator('.sheet-section--slotted .sheet-section__counter')).toHaveText('0 / 8 slots')
+
+  // Let the debounced sheet autosave flush before reopening from IndexedDB.
+  await page.waitForTimeout(800)
+  await page.reload()
+  await page.getByRole('button', { name: 'Characters' }).first().click()
+  await page.getByRole('button', { name: /^Supercalifragilisticexpialidocious Hero/ }).click()
+  await expect(fp).toHaveText('9 / 12')
+  await page.getByRole('button', { name: 'Level Up' }).click()
+  await expect(page.getByText('Level Up — Milestone 6')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export & Snapshot' }).click(),
+  ])
+  const data = JSON.parse(readFileSync(await download.path(), 'utf8'))
+  expect(data).toMatchObject({
+    milestones: 5, maxAbilitySlots: 8, maxFP: 12, currentFP: 9,
+    deathSaves: { successes: 0, failures: 1 },
+  })
 })

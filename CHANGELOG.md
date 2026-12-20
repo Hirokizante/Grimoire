@@ -8,6 +8,11 @@ characters regularly.
 
 ### Added
 
+- **Edit character progression** — correct Milestones, Ability Slots and Max Fate Points
+  directly in Edit mode without editing JSON. You can also correct resources and death
+  saves, remove a portrait and customize the base color. `CharacterSheet.test.tsx` covers
+  limits, slot overflow and portrait removal. `e2e/hero-layout.spec.ts` checks that changes
+  survive a reload, carry through to Level Up and appear in the exported sheet.
 - **Reorder character sheet tabs** — in Edit mode, drag custom tabs into the order you want
   or use the keyboard on a tab’s grip. Main stays first and the open tab stays selected.
   `e2e/custom-sections.spec.ts` covers pointer and keyboard moves, cancellation, view mode

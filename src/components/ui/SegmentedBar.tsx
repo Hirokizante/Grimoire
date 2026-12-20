@@ -15,9 +15,8 @@ export interface SegmentedBarProps {
   /** Human-readable label shown above the bar. */
   label: string
   /**
-   * When true, render a single continuous fill bar instead of one segment
-   * per point. Used for large pools (e.g. HP > 30) where per-point segments
-   * would overflow the track width.
+   * Force a single continuous fill instead of one segment per point.
+   * Pools above 30 always use a continuous fill.
    */
   continuous?: boolean
 }
@@ -32,7 +31,9 @@ export default function SegmentedBar({
   const total = Math.max(0, max)
   const filled = Math.min(Math.max(0, value), total)
 
-  const segments = Array.from({ length: total }, (_, i) => i < filled)
+  // Editable pools can be large. Avoid allocating a segment per point
+  // even on compact surfaces that don't explicitly request a continuous bar.
+  const useFill = continuous || total > 30
   const fillPct = total > 0 ? (filled / total) * 100 : 0
 
   return (
@@ -48,19 +49,19 @@ export default function SegmentedBar({
         <div
           className={
             'seg-bar__track' +
-            (continuous ? ' seg-bar__track--continuous' : '')
+            (useFill ? ' seg-bar__track--continuous' : '')
           }
           style={{ '--seg-color': color } as React.CSSProperties}
         >
-          {continuous ? (
+          {useFill ? (
             <span className="seg-bar__fill" style={{ width: `${fillPct}%` }} />
           ) : (
-            segments.map((isFilled, i) => (
+            Array.from({ length: total }, (_, i) => (
               <span
                 key={i}
                 className={
                   'seg-bar__segment' +
-                  (isFilled ? ' seg-bar__segment--filled' : '')
+                  (i < filled ? ' seg-bar__segment--filled' : '')
                 }
               />
             ))

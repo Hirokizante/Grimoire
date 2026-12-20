@@ -13,20 +13,24 @@
 import { useRef, useState } from 'react'
 
 import PortraitCropModal from '@/components/sheet/PortraitCropModal'
+import ConfirmModal from '@/components/sheet/ConfirmModal'
 
 export interface PortraitUploaderProps {
-  /** Called with a base64 data URL string when a valid image is confirmed. */
-  onUpdate: (dataUrl: string) => void
+  portrait: string | null
+  /** A confirmed upload supplies a data URL, removal supplies null. */
+  onUpdate: (dataUrl: string | null) => void
   /** Optional label for the upload button. */
   label?: string
 }
 
 export default function PortraitUploader({
+  portrait,
   onUpdate,
   label = 'Upload Portrait',
 }: PortraitUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [confirmRemove, setConfirmRemove] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -47,6 +51,28 @@ export default function PortraitUploader({
       >
         {label}
       </button>
+      {portrait && (
+        <button
+          type="button"
+          className="btn btn--ghost portrait-uploader__btn"
+          aria-label="Remove portrait"
+          onClick={() => setConfirmRemove(true)}
+        >
+          Remove
+        </button>
+      )}
+      {confirmRemove && (
+        <ConfirmModal
+          title="Remove portrait?"
+          message="This will clear the portrait from this sheet."
+          confirmLabel="Remove"
+          onConfirm={() => {
+            setConfirmRemove(false)
+            onUpdate(null)
+          }}
+          onClose={() => setConfirmRemove(false)}
+        />
+      )}
       <input
         ref={inputRef}
         type="file"

@@ -48,7 +48,7 @@ export default function NPCHeroSection({
   const setName = (value: string) =>
     update((c) => ({ ...c, name: value }))
 
-  const setPortrait = (value: string) =>
+  const setPortrait = (value: string | null) =>
     update((c) => ({ ...c, portrait: value }))
 
   return (
@@ -82,7 +82,7 @@ export default function NPCHeroSection({
               aria-hidden
             />
           )}
-          {isEdit && <PortraitUploader onUpdate={setPortrait} />}
+          {isEdit && <PortraitUploader portrait={npc.portrait} onUpdate={setPortrait} />}
         </div>
 
         <div className="hero-section__name-area">

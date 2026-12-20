@@ -267,6 +267,7 @@ export default function CustomNPCSection({
             )}
             {isEdit && (
               <PortraitUploader
+                portrait={npc.portrait}
                 onUpdate={(dataUrl) => setNpcField('portrait', dataUrl)}
                 label="Portrait"
               />
