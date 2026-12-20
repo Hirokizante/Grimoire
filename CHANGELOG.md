@@ -8,6 +8,10 @@ characters regularly.
 
 ### Added
 
+- **Reorder character sheet tabs** — in Edit mode, drag custom tabs into the order you want
+  or use the keyboard on a tab’s grip. Main stays first and the open tab stays selected.
+  `e2e/custom-sections.spec.ts` covers pointer and keyboard moves, cancellation, view mode
+  and the saved order after a reload.
 - **Collapsible Overcharge** — select the Overcharge heading on an Ability Block to
   hide its text and nested sub-abilities while keeping the description visible.
   Sections start expanded. `e2e/ability-overcharge.spec.ts` covers mouse and

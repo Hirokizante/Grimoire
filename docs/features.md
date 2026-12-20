@@ -206,6 +206,11 @@ Grimoire is built to support that freedom:
 ### Custom tabs and sections
 
 - **Tabs** — create up to 6 custom tabs, each with named sections, for organizing homebrew content.
+  In **Edit** mode, drag a tab by its name or grip onto another custom tab. A vertical line marks
+  where it will land. On a touchscreen, drag the grip so you can still swipe across the names to
+  scroll. With a keyboard, focus the grip, press **Space**, use the arrow keys, then press **Space**
+  to drop or **Escape** to cancel. **Main** stays first. Moving a tab keeps the current tab open
+  and saves the new order with the character.
 - **Section types** — when adding a section, choose between an **Ability Block** group, an **NPC
   Sheet** (a blank, editable NPC bundled directly into the tab), or a **Text** section (a free-form
   Markdown body for unique mechanics, flavor text, or lore).

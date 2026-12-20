@@ -5169,6 +5169,56 @@
   letter-spacing: inherit;
 }
 
+.tab-bar__tab--movable,
+.tab-bar__tab--movable .tab-bar__tab-label,
+.tab-bar__grip {
+  cursor: grab;
+  user-select: none;
+}
+
+.tab-bar__grip {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 2rem;
+  margin: -0.35rem -0.25rem -0.35rem -0.65rem;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  touch-action: none;
+}
+
+.tab-bar__grip:hover,
+.tab-bar__grip:focus-visible {
+  color: var(--accent-violet-soft);
+}
+
+.tab-bar .tab-bar__tab--dragging {
+  z-index: 3;
+  background: var(--bg-surface);
+  border-color: var(--accent-violet-soft);
+  color: var(--text-primary);
+  translate: 0 -0.3rem;
+  pointer-events: none;
+}
+
+.tab-bar__tab[data-drop] {
+  z-index: auto;
+}
+
+.tab-bar__tab[data-drop]::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset-block: 0;
+  width: 3px;
+  background: var(--accent-violet-soft);
+}
+
+.tab-bar__tab[data-drop='before']::after { left: -3px; }
+.tab-bar__tab[data-drop='after']::after { right: -3px; }
+
 .tab-bar__tab-actions {
   display: inline-flex;
   align-items: center;
