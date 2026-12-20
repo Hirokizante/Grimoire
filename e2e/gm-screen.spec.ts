@@ -1067,11 +1067,15 @@ test.describe('GM Screen', () => {
         .filter({ hasText: 'Mortal Wound added: Damaged Throat (d20 8).' }),
     ).toBeVisible()
 
-    // ---- Both manual actions sit on one row, sized like buttons ------------
-    // They used to be `width: 100%` bars stacked down the Combat Stats block,
-    // which read as form fields rather than actions.
+    // ---- Add shares the counter; turn and Rest actions stay compact --------
     const woundActions = await page.evaluate(() => {
       const section = document.querySelector('.stat-block--flat') as HTMLElement
+      const box = (element: Element) => {
+        const rect = element.getBoundingClientRect()
+        return { left: rect.left, right: rect.right, centerY: rect.top + rect.height / 2, width: rect.width }
+      }
+      const add = section.querySelector('.mw-head [aria-label="Add Mortal Wound"]')!
+      const turnButtons = Array.from(section.querySelectorAll('.mw-toolbar .recover-action__btn'))
       const boxes = Array.from(
         document.querySelectorAll('.mw-actions .sheet-action-btn'),
       ).map((button) => {
@@ -1084,17 +1088,32 @@ test.describe('GM Screen', () => {
           icons: button.querySelectorAll('svg').length,
         }
       })
-      return { sectionWidth: section.getBoundingClientRect().width, boxes }
+      return {
+        sectionWidth: section.getBoundingClientRect().width,
+        boxes,
+        add: { ...box(add), text: (add.textContent ?? '').trim(), icons: add.querySelectorAll('svg').length },
+        counter: box(section.querySelector('.mw-head__count')!),
+        head: box(section.querySelector('.mw-head')!),
+        turnButtons: turnButtons.map(box),
+      }
     })
     expect(woundActions.boxes.map((b) => b.text)).toEqual([
-      'Add Mortal Wound…',
       'Rest (Full Restore)',
     ])
-    // One row, one size, an icon each.
-    expect(new Set(woundActions.boxes.map((b) => b.top)).size).toBe(1)
-    expect(new Set(woundActions.boxes.map((b) => b.height)).size).toBe(1)
-    expect(woundActions.boxes.map((b) => b.icons)).toEqual([1, 1])
-    // …and neither one spans the section.
+    expect(woundActions.boxes.map((b) => b.icons)).toEqual([1])
+    // The icon sits immediately beside the counter on its centre line.
+    expect(woundActions.add.text).toBe('')
+    expect(woundActions.add.icons).toBe(1)
+    expect(woundActions.add.left).toBeGreaterThanOrEqual(woundActions.counter.right)
+    expect(woundActions.add.left - woundActions.counter.right).toBeLessThan(12)
+    expect(Math.abs(woundActions.add.centerY - woundActions.counter.centerY)).toBeLessThan(1)
+    // Recover and End Turn sit alongside the wound read-out on desktop.
+    expect(woundActions.turnButtons).toHaveLength(2)
+    for (const turnButton of woundActions.turnButtons) {
+      expect(Math.abs(turnButton.centerY - woundActions.head.centerY)).toBeLessThan(1)
+      expect(turnButton.width).toBeLessThan(woundActions.sectionWidth * 0.4)
+    }
+    // Rest keeps its natural width below the card.
     for (const box of woundActions.boxes) {
       expect(box.width).toBeLessThan(woundActions.sectionWidth * 0.6)
     }

@@ -26,13 +26,14 @@ export interface AttributesSectionProps {
   mode?: SheetMode
   /**
    * "section" (default) wraps in a full `.sheet-section` card.
+   * "strip" embeds roll buttons or labeled inputs beside the player portrait.
    * "flat" renders without a section wrapper for embedding in the hero.
    * "cards" renders D&D 5e-style attribute boxes in a responsive grid,
    *   wrapped in a sheet section — used by standalone NPC sheets.
    * "flat-row" renders D&D 5e-style attribute boxes in a horizontal row,
    *   wrapped in a flat block — used inside the NPC hero section.
    */
-  variant?: 'section' | 'flat' | 'cards' | 'flat-row'
+  variant?: 'section' | 'flat' | 'cards' | 'flat-row' | 'strip'
 }
 
 function formatAttr(value: number): string {
@@ -100,6 +101,51 @@ export default function AttributesSection({
           {delta > 0 ? `+${delta}` : `${delta}`}
         </span>
       </span>
+    )
+  }
+
+  if (variant === 'strip') {
+    return (
+      <section className="attr-block--flat hero-attributes">
+        <h3 className="visually-hidden">Attributes</h3>
+        <ul className="attr-boxes attr-boxes--row" role="list">
+          {ATTRIBUTE_LIST.map(({ key, abbreviation, name, description }) => {
+            const label = (
+              <>
+                <span className="attr-box__abbr">{abbreviation}</span>
+                <span className="attr-box__name">{name}</span>
+              </>
+            )
+            return (
+              <li key={key} className="attr-box" title={description}>
+                {isEdit ? (
+                  <label>
+                    {label}
+                    <input
+                      type="number"
+                      className="sheet-input attr-box__input"
+                      aria-label={name}
+                      min={-1}
+                      max={8}
+                      value={attributes[key]}
+                      onChange={(event) => setAttr(key, event.target.value)}
+                    />
+                  </label>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={`Roll ${name} ${formatAttr(effective[key])}`}
+                    onClick={() => onClickAttr(key, name)}
+                  >
+                    {label}
+                    {renderValue(key, 'attr-box__value')}
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     )
   }
 

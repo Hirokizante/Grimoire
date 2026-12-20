@@ -42,6 +42,9 @@ async function createPlayer(page: Page, name: string) {
 /** Open the sheet's customization drawer and let its slide-in finish. */
 async function openCustomizeDrawer(page: Page) {
   await createPlayer(page, 'Swatches')
+  if (page.viewportSize()?.width === PHONE.width) {
+    await page.getByRole('button', { name: 'Sheet actions' }).click()
+  }
   await page.getByRole('button', { name: 'Customize' }).first().click()
   await expect(page.locator('.customize-drawer')).toBeVisible()
   // The drawer slides in (0.3s); the popovers are placed once it has settled.

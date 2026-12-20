@@ -11,6 +11,7 @@
  * via the MortalWoundRoller).
  */
 
+import { RotateCcw, ChevronRight } from '@/components/ui/icons'
 import { calcEndTurnENDGain } from '@/lib/calculations'
 import { effectiveCombatStats } from '@/lib/abilityModifiers'
 import { useNotification } from '@/context/NotificationContext'
@@ -23,9 +24,10 @@ export interface RecoverActionProps {
    * id of the panel's own character so several sheets can be run at once.
    */
   characterId?: string
+  hero?: boolean
 }
 
-export default function RecoverAction({ characterId }: RecoverActionProps) {
+export default function RecoverAction({ characterId, hero = false }: RecoverActionProps) {
   const recover = useCharacterStore((s) => s.recover)
   const endTurn = useCharacterStore((s) => s.endTurn)
   const storeCharacter = useCharacterStore((s) => s.currentCharacter)
@@ -77,19 +79,21 @@ export default function RecoverAction({ characterId }: RecoverActionProps) {
       <div className="recover-action__buttons">
         <button
           type="button"
-          className="btn btn--primary recover-action__btn"
+          className={`btn btn--${hero ? 'ghost' : 'primary'} recover-action__btn`}
           onClick={handleRecover}
           title="Regain all END (no other actions this turn)"
         >
+          {hero && <RotateCcw size={16} />}
           Recover
         </button>
         <button
           type="button"
-          className="btn btn--ghost recover-action__btn recover-action__btn--end-turn"
+          className={`btn btn--${hero ? 'primary' : 'ghost'} recover-action__btn recover-action__btn--end-turn`}
           onClick={handleEndTurn}
           title={`Convert AP→END (1:1) + ${endRecovery} END Recovery`}
         >
           {totalGain > 0 ? `End Turn (+${totalGain} END)` : 'End Turn'}
+          {hero && <ChevronRight size={16} />}
         </button>
       </div>
     </div>

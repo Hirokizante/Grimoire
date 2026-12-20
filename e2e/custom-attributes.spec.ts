@@ -162,16 +162,16 @@ test('view mode nudges the value and rolls it from notation', async ({
   await page.getByRole('tab', { name: 'View', exact: true }).click()
   await expectNoSidewaysScroll(page)
 
-  // In view mode the strip sits BELOW the Recover / End Turn row and still
-  // above the wound block (which always renders in view mode).
+  // In view mode the strip sits above the wound block and its turn-action
+  // toolbar, which always render in view mode.
   const recover = await page.locator('.recover-action').boundingBox()
   const stripBox = await page.locator('.custom-attr-strip').boundingBox()
   const mortals = await page.locator('.stat-mortals').boundingBox()
   if (!recover || !stripBox || !mortals) {
     throw new Error('turn actions, strip or wound block is missing')
   }
-  expect(stripBox.y).toBeGreaterThanOrEqual(recover.y + recover.height - 1)
   expect(stripBox.y + stripBox.height).toBeLessThanOrEqual(mortals.y)
+  expect(recover.y).toBeGreaterThanOrEqual(mortals.y)
 
   // Steppers are opt-in: Sanity has them, Doom does not.
   await expect(page.getByRole('button', { name: 'Increase Sanity' })).toBeVisible()

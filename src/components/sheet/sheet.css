@@ -32,6 +32,14 @@
     padding: 1rem 0.75rem;
     gap: 1rem;
   }
+
+  /* Keep the mode switch available while scrolling, clear of hero actions. */
+  .character-sheet:has(> .hero-section--character) > .mode-toggle--floating {
+    top: auto;
+    right: auto;
+    bottom: 1rem;
+    left: 1rem;
+  }
 }
 
 /* ---- Section shell -------------------------------------------------------- */
@@ -297,14 +305,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Stats + Attributes side by side inside the hero (player sheet) */
-.hero-section__stats-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 1rem;
-  align-items: start;
-}
-
 /* Stats stacked above attributes inside the hero (NPC sheet) */
 .hero-section__stats-col {
   display: flex;
@@ -337,10 +337,6 @@
 }
 
 @media (max-width: 768px) {
-  .hero-section__stats-row {
-    grid-template-columns: 1fr;
-  }
-
   .hero-section__stats-col {
     gap: 0.6rem;
   }
@@ -858,6 +854,20 @@
   gap: 0.55rem;
 }
 
+.stat-bars__points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stat-bars__points--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stat-bars__points > .resource-bar {
+  min-width: 0;
+}
+
 /* ---- Resource Bar (unified bar + inline controls) ------------------------ */
 
 .resource-bar {
@@ -900,6 +910,7 @@
   font-weight: 700;
   font-size: 0.95rem;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .resource-bar__max {
@@ -1119,11 +1130,10 @@
 
 /* ONE shape for a live-play action that either stands alone or shares a row
    with peers: natural width (never a `width: 100%` bar across the section),
-   one size, icon room in front of the label. The Mortal Wound row (Roll / Add /
+   one size, icon room in front of the label. The Mortal Wound row (Roll /
    Rest) and the Death Save roll are all this one button, so the sheet's two
-   end-of-the-line trackers offer the same control to the same hand. The
-   row-filling pairs (Recover / End Turn) are deliberately not in this group:
-   those two split their row by design. */
+   end-of-the-line trackers offer the same control to the same hand. Recover /
+   End Turn have their own compact sizing in the wound toolbar. */
 .sheet-action-btn {
   flex: 0 1 auto;
   width: auto;
@@ -1136,7 +1146,7 @@
 
 /* The wound track is a live-play tracker, so it opens with the same hairline
    rule its sibling Death Save block uses (`stat-section__death-saves`) instead
-   of floating loose under the Rest/Recover row. */
+   of floating loose below the resource bars and custom attributes. */
 .stat-mortals {
   margin-top: 0.85rem;
   padding-top: 0.65rem;
@@ -1170,10 +1180,34 @@
 
 /* The track's read-out: [skull] MORTAL WOUNDS 1 / 2 — label and count read as
    one phrase, the way the GM panel's row reads (`Wounds 1/2`). */
+.mw-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.mw-toolbar .recover-action {
+  margin-top: 0;
+}
+
 .mw-head {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.mw-head__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--mw-tone);
 }
 
 .mw-head__icon {
@@ -3491,21 +3525,23 @@
 
 .recover-action__buttons {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
 .recover-action__btn {
-  font-size: 0.82rem;
-  padding: 0.4rem 0.8rem;
-  flex: 1 1 0;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.65rem;
+  flex: 0 0 auto;
 }
 
-.recover-action__btn--end-turn {
+.recover-action__btn--end-turn.btn--ghost {
   border-color: var(--accent-violet);
   color: var(--accent-violet-soft);
 }
 
-.recover-action__btn--end-turn:hover {
+.recover-action__btn--end-turn.btn--ghost:hover {
   background: rgba(155, 126, 214, 0.1);
 }
 

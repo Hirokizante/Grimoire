@@ -4,6 +4,16 @@ All notable changes to Grimoire are documented here. This project is in alpha:
 storage format may change between pre-1.0 releases, so export (or back up) your
 characters regularly.
 
+## Unreleased
+
+### Changed
+
+- **Player sheet layout** — the five rollable attributes now sit with the portrait and name.
+  Combat stats share a row on wider sheets. Each resource groups its − and + buttons around
+  the count, and HP has a visible **Damage / Heal** action. **End Turn** is the primary action
+  beside **Recover** and the Mortal Wounds counter. On phones, open **Sheet actions** (⋮) for
+  Level Up, Customize and Export. Action Points and Fate Points stack when space is tight.
+
 ## v0.14.0-alpha — 2026-09-21
 
 The at-the-table release. Six commits since `v0.13.0-alpha`, and the GM Screen

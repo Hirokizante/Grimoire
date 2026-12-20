@@ -5,8 +5,8 @@
  * `MortalWoundRoller` used to appear only once a wound existed, which made the
  * block invisible exactly when a player needed to record the first one. These
  * tests pin the current contract: view mode always shows the block — its
- * `n / max` counter and its "Add Mortal Wound…" included — the two manual
- * actions share one row of peer-sized buttons, the picked entry lands in the
+ * `n / max` counter and its Add Mortal Wound icon included — the icon sits by
+ * the counter, turn actions share the toolbar, the picked entry lands in the
  * oldest slot that can take a name, and a full track offers nothing to click.
  * An untouched track prints **no** empty slot squircles (the counter replaced
  * them), and edit mode renders the same track read-only: the cards, no
@@ -140,19 +140,27 @@ test('the sheet shows the wound read-out in view mode even with no wounds', () =
   expect(screen.getByRole('button', { name: /Add Mortal Wound/ })).toBeInTheDocument()
 })
 
-test('both wound actions are peer-sized buttons in one row', () => {
+test('the add icon sits beside the wound counter and turn actions share the toolbar', () => {
   const { container } = renderStats(makePc({ mortalWounds: ['Sprain', null] }))
 
-  // One action row — never one full-width bar stacked under another.
+  const head = container.querySelector('.mw-head')!
+  const add = within(head as HTMLElement).getByRole('button', { name: /Add Mortal Wound/ })
+  const count = head.querySelector('.mw-head__count')!
+  expect(count.nextElementSibling).toBe(add)
+  expect(add.textContent?.trim()).toBe('')
+  expect(add).toHaveAttribute('title')
+  expect(add.querySelector('svg')).not.toBeNull()
+  expect(head.closest('.mw-toolbar')?.querySelector('.recover-action')).not.toBeNull()
+  expect(screen.getByRole('button', { name: 'Recover' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^End Turn/ })).toBeInTheDocument()
+
+  // The remaining wound actions sit below the cards, in their compact row.
   const rows = container.querySelectorAll('.mw-actions')
   expect(rows).toHaveLength(1)
   const buttons = Array.from(rows[0].querySelectorAll('button'))
   expect(buttons.map((b) => b.textContent?.trim())).toEqual([
-    'Add Mortal Wound…',
     'Rest (Full Restore)',
   ])
-  // Visually uniform: one shared action-button class, and an icon on each.
-  expect(new Set(buttons.map((b) => b.className)).size).toBe(1)
   for (const button of buttons) {
     expect(button).toHaveClass('sheet-action-btn')
     expect(button.querySelector('svg')).not.toBeNull()

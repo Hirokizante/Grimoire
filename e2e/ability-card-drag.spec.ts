@@ -51,7 +51,7 @@ async function addAbility(
   description?: string,
 ) {
   await section.getByRole('button', { name: '+ Add Ability' }).click()
-  await page.getByLabel('Name').fill(name)
+  await page.getByLabel('Name', { exact: true }).fill(name)
   // A description is what makes one card taller than another, which is the
   // interesting case in a masonry grid.
   if (description) await page.getByLabel('Description').fill(description)

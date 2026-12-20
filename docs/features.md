@@ -31,7 +31,16 @@ Grimoire is built to support that freedom:
   local-only metadata — they are never included in exports. (Sheet filtering by label is coming
   soon.)
 - **Five Attributes** (MAR, POW, AGI, VIT, GRT) allocated from the standard array (3, 2, 1, 0, -1),
-  each with click-to-roll support.
+  each with click-to-roll support. The player sheet groups them with the portrait and name.
+  All five stay together on phones, where their abbreviations replace the full names.
+- **Sheet actions** — Level Up, Customize and Export sit beside the character name. On narrow
+  sheets, open the **Sheet actions** button (⋮) to reach them. Customize is available when
+  the sheet uses its own theme.
+- **Combat Stats** — the six stats share one row on wide sheets and two rows on narrow sheets.
+  HP and Endurance span the full width. Action Points and Fate Points sit side by side on
+  wide sheets and stack on narrow ones. Temporary HP and custom resources appear when present.
+  Use **−** and **+** beside each count to adjust it in View mode. **Recover** and **End Turn**
+  share the Mortal Wounds toolbar and wrap below the counter on phones.
 - **Fifteen Skills** with selectable proficiencies and click-to-roll support.
 
 ### Abilities and slots
@@ -238,8 +247,9 @@ Grimoire is built to support that freedom:
   a value, and an optional **shorthand** (the short form, the way Martial is abbreviated MAR).
   Homebrew a "Sanity", a "Doom", a "Martial Arts" — whatever the character needs.
 - **Where they live** — a **horizontal strip** of attribute boxes inside the hero section: below the
-  resource bars (and, in view mode, below the **Recover / End Turn** row) and above the Mortal Wounds
-  block, centered so a strip of two or three reads as deliberately placed rather than left-hanging.
+  resource bars and above the Mortal Wounds toolbar, which also holds **Recover / End Turn** in view
+  mode. The strip is centered so two or three boxes read as deliberately placed rather than
+  left-hanging.
   Shorthand on top, value in the middle, full name underneath (with no shorthand, the name is the
   box's own label).
 - **Building them** — in edit mode **+ Add Attribute** sits next to **+ Add Resource Bar**; the
@@ -279,7 +289,8 @@ Grimoire is built to support that freedom:
 
 ### Hit points and damage
 
-- **Automatic HP tracking** — input damage and the system applies Armor reduction (1d6 per point),
+- **Automatic HP tracking** — select **Damage / Heal** beside HP in View mode. For incoming
+  damage the system applies Armor reduction (1d6 per point),
   Resistance (halve), and Temp HP absorption, then handles Mortal Wound overflow and knock-out.
 - **Temporary HP** — tracked separately; reduced before regular HP; highest value takes precedence.
 
@@ -288,13 +299,14 @@ Grimoire is built to support that freedom:
 - **Rolling a wound** — D20 roll on the 20-entry Mortal Wounds table when HP reaches 0; up to 2
   wounds tracked.
 - **Recording a named wound by hand** — a wound that is *named* rather than rolled (an ability in
-  play, an NPC's authored effect, a GM ruling) can also be **recorded by hand**: **Add Mortal
-  Wound…** opens the same table as a searchable picker and applies the chosen entry with its own D20
-  — on the sheet and from either panel's ⋯ menu (see [GM Screen](gm-screen.md)).
+  play, an NPC's authored effect, a GM ruling) can also be **recorded by hand**: the **+** icon beside
+  the sheet's Mortal Wound counter opens the table as a searchable picker and applies the chosen
+  entry with its own D20. Either panel's ⋯ menu offers the same picker (see [GM Screen](gm-screen.md)).
 - **How the block reads** — top to bottom: a `[skull] Mortal Wounds n / max` header (no empty slot
-  boxes), one card per wound with its D20, name and rules text, a warning once the track is full,
-  and **one row** carrying every action the track has — *Roll Mortal Wound (d20)*, *Add Mortal
-  Wound…* and *Rest (Full Restore)*, each a peer-sized button with an icon.
+  boxes) with the **Add Mortal Wound** icon beside its counter and compact **Recover / End Turn**
+  buttons alongside it. One card per wound follows with its D20, name and rules text, then a warning
+  once the track is full, and a row for *Roll Mortal Wound (d20)* and *Rest (Full Restore)* when
+  available.
 - **Edit mode** — renders the same block read-only.
 
 ### Death saves
